@@ -18,5 +18,6 @@ app:
   qr:
     # Vacío en AWS: la clave se lee de SSM Parameter Store.
     signing-key: ${APP_QR_SIGNING_KEY:}
+    signing-key-parameter: ${APP_QR_SIGNING_KEY_PARAMETER:}
   cors:
     allowed-origins: ${APP_CORS_ALLOWED_ORIGINS:}
