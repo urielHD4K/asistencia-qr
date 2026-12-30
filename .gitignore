@@ -22,3 +22,6 @@ backend/.jqwik-database
 
 # SAM build output
 .aws-sam/
+# Temporary local files
+*.log
+.tmp-*
