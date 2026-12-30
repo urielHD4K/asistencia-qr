@@ -79,10 +79,13 @@ if ($DryRun) {
 $stackExists = $false
 if (-not $DryRun) {
     Push-Location $Root
+    # En Windows PowerShell 5.1, con 'Stop' el stderr de un comando nativo lanza excepción.
+    $prevEap = $ErrorActionPreference
+    $ErrorActionPreference = 'Continue'
     try {
         & aws cloudformation describe-stacks --stack-name $StackName --region $Region --output json 2>$null | Out-Null
         $stackExists = ($LASTEXITCODE -eq 0)
-    } finally { Pop-Location }
+    } finally { $ErrorActionPreference = $prevEap; Pop-Location }
 }
 if (-not $AlertEmail -and -not $stackExists) {
     if ($DryRun) { Write-Info 'AVISO: falta -AlertEmail / ALERT_EMAIL (obligatorio en el primer despliegue).' }
