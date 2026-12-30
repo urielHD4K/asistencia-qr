@@ -45,7 +45,7 @@ public class AttendanceServiceImpl implements AttendanceService {
   /**
    * Crea el servicio.
    *
-   * @param rateLimit límite de intentos por IP
+   * @param rateLimit límite de intentos por dispositivo e IP
    * @param signer verificador del Token_QR
    * @param sessions repositorio de sesiones
    * @param enrollments repositorio de inscripciones
@@ -73,7 +73,7 @@ public class AttendanceServiceImpl implements AttendanceService {
   @Override
   public RegistrationResult register(
       String qrToken, String matricula, UUID deviceId, String clientIp) {
-    rateLimit.check(clientIp);
+    rateLimit.check(clientIp, deviceId);
     Instant now = clock.instant();
     ClassSession session = openSession(qrToken, now);
     if (!InputValidators.isValidMatricula(matricula)) {

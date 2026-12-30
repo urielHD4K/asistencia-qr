@@ -16,6 +16,8 @@ public final class Keys {
   public static final String DEVICE = "DEVICE#";
   public static final String ATTENDANCE = "ATT#";
   public static final String RATE = "RATE#";
+  public static final String RATE_IP = "IP#";
+  public static final String RATE_DEVICE = "DEV#";
   public static final String UPLOAD = "UPLOAD#";
 
   private Keys() {}
@@ -73,9 +75,9 @@ public final class Keys {
     return ATTENDANCE + sid;
   }
 
-  /** Clave {@code RATE#hash}. */
-  public static String rate(String ipHash) {
-    return RATE + ipHash;
+  /** Clave {@code RATE#subject}, donde subject es {@code IP#hash} o {@code DEV#hash}. */
+  public static String rate(String subject) {
+    return RATE + subject;
   }
 
   /** Clave {@code UPLOAD#uploadId}. */

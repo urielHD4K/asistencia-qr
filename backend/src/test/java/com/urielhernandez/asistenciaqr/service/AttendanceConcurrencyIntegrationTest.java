@@ -36,13 +36,15 @@ import software.amazon.awssdk.services.dynamodb.model.TimeToLiveStatus;
 /**
  * Registro de asistencia concurrente contra DynamoDB Local. El cliente de prueba usa {@code
  * UrlConnectionHttpClient}, que no tiene el límite de 50 conexiones del pool de Apache, así que 100
- * hilos llegan realmente en paralelo. Cada hilo usa una IP distinta para no tocar el límite por IP.
+ * hilos llegan realmente en paralelo. Todos los hilos comparten la misma IP, como un salón detrás
+ * de NAT; el límite por dispositivo es el que distingue a cada alumno.
  */
 class AttendanceConcurrencyIntegrationTest extends DynamoDbIntegrationTest {
   private static final String GID = "01JGROUPCONCURRENCY0000000";
   private static final String SID = "01JSESSIONCONCURRENCY00000";
   private static final Instant START = Instant.parse("2026-03-02T15:00:00Z");
   private static final int DURATION_MINUTES = 15;
+  private static final String CLASSROOM_IP = "189.203.10.1";
 
   private AttendanceService service;
   private ClassSessionRepository sessions;
@@ -58,7 +60,7 @@ class AttendanceConcurrencyIntegrationTest extends DynamoDbIntegrationTest {
     sessions.start(new ClassSession(SID, GID, "Redes I", START, DURATION_MINUTES, 5, null, 0));
     service =
         new AttendanceServiceImpl(
-            new RateLimitServiceImpl(rateLimitRepository(), clock, 10),
+            new RateLimitServiceImpl(rateLimitRepository(), clock, 10, 300),
             signer,
             sessions,
             enrollmentRepository(),
@@ -80,11 +82,11 @@ class AttendanceConcurrencyIntegrationTest extends DynamoDbIntegrationTest {
 
   @Test
   void sameDeviceWithManyMatriculasRegistersOnce() throws Exception {
-    enroll(20);
+    enroll(10);
     UUID device = UUID.randomUUID();
-    Outcome outcome = race(20, i -> () -> register(matricula(i), device, i));
+    Outcome outcome = race(10, i -> () -> register(matricula(i), device, i));
     assertThat(outcome.successes).isEqualTo(1);
-    assertThat(outcome.deviceUsed + outcome.conflicts).isEqualTo(19);
+    assertThat(outcome.deviceUsed + outcome.conflicts).isEqualTo(9);
     assertThat(outcome.others).isEmpty();
     assertThat(attendance.countBySession(SID)).isEqualTo(1);
     assertThat(sessions.find(GID, START, SID).orElseThrow().blockedAttempts())
@@ -92,7 +94,7 @@ class AttendanceConcurrencyIntegrationTest extends DynamoDbIntegrationTest {
   }
 
   @Test
-  void hundredDistinctStudentsAllRegister() throws Exception {
+  void hundredStudentsBehindOneIpAllRegister() throws Exception {
     enroll(100);
     Outcome outcome = race(100, i -> () -> register(matricula(i), UUID.randomUUID(), i));
     assertThat(outcome.successes).isEqualTo(100);
@@ -118,7 +120,7 @@ class AttendanceConcurrencyIntegrationTest extends DynamoDbIntegrationTest {
   }
 
   private Void register(String matricula, UUID device, int thread) {
-    service.register(token, matricula, device, "10.0." + thread / 250 + "." + thread % 250);
+    service.register(token, matricula, device, CLASSROOM_IP);
     return null;
   }
 

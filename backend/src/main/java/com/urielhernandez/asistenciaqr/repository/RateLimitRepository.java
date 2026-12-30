@@ -8,7 +8,7 @@ import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
 import software.amazon.awssdk.services.dynamodb.model.ReturnValue;
 import software.amazon.awssdk.services.dynamodb.model.UpdateItemResponse;
 
-/** Contadores por IP y minuto para el límite de intentos (AP13). */
+/** Contadores por IP o dispositivo y minuto para el límite de intentos (AP13). */
 @Repository
 public class RateLimitRepository {
   static final long TTL_SECONDS = 120;
@@ -30,9 +30,9 @@ public class RateLimitRepository {
   }
 
   /**
-   * Incrementa en uno el contador de la IP en el minuto indicado.
+   * Incrementa en uno el contador del sujeto en el minuto indicado.
    *
-   * @param ipHash SHA-256 en hexadecimal de la IP
+   * @param ipHash sujeto con prefijo y hash SHA-256 ({@code IP#hash} o {@code DEV#hash})
    * @param epochMinute minuto desde la época Unix
    * @return el conteo tras el incremento
    */

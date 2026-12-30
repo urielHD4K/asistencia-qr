@@ -1,12 +1,15 @@
 package com.urielhernandez.asistenciaqr.service;
 
 import com.urielhernandez.asistenciaqr.exception.RateLimitExceededException;
+import com.urielhernandez.asistenciaqr.repository.Keys;
 import com.urielhernandez.asistenciaqr.repository.RateLimitRepository;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.time.Clock;
 import java.util.HexFormat;
+import java.util.Locale;
+import java.util.UUID;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
@@ -17,30 +20,41 @@ public class RateLimitServiceImpl implements RateLimitService {
 
   private final RateLimitRepository repository;
   private final Clock clock;
-  private final int perMinute;
+  private final int perDevicePerMinute;
+  private final int perIpPerMinute;
 
   /**
    * Crea el servicio.
    *
    * @param repository repositorio de contadores
    * @param clock reloj
-   * @param perMinute intentos permitidos por IP y minuto
+   * @param perDevicePerMinute intentos permitidos por Id_Dispositivo y minuto
+   * @param perIpPerMinute intentos permitidos por IP y minuto
    */
   public RateLimitServiceImpl(
       RateLimitRepository repository,
       Clock clock,
-      @Value("${app.rate-limit.per-minute:10}") int perMinute) {
+      @Value("${app.rate-limit.per-device-per-minute:10}") int perDevicePerMinute,
+      @Value("${app.rate-limit.per-ip-per-minute:300}") int perIpPerMinute) {
     this.repository = repository;
     this.clock = clock;
-    this.perMinute = perMinute;
+    this.perDevicePerMinute = perDevicePerMinute;
+    this.perIpPerMinute = perIpPerMinute;
   }
 
   @Override
-  public void check(String clientIp) {
-    String ip = clientIp == null || clientIp.isBlank() ? UNKNOWN_IP : clientIp.trim();
+  public void check(String clientIp, UUID deviceId) {
     long epochMinute = Math.floorDiv(clock.instant().getEpochSecond(), 60L);
-    long count = repository.increment(sha256Hex(ip), epochMinute);
-    if (count > perMinute) {
+    if (deviceId != null) {
+      String device = deviceId.toString().toLowerCase(Locale.ROOT);
+      long count = repository.increment(Keys.RATE_DEVICE + sha256Hex(device), epochMinute);
+      if (count > perDevicePerMinute) {
+        throw new RateLimitExceededException();
+      }
+    }
+    String ip = clientIp == null || clientIp.isBlank() ? UNKNOWN_IP : clientIp.trim();
+    long count = repository.increment(Keys.RATE_IP + sha256Hex(ip), epochMinute);
+    if (count > perIpPerMinute) {
       throw new RateLimitExceededException();
     }
   }

@@ -172,7 +172,7 @@ class AttendanceRegistrationPropertyTest {
 
   private static AttendanceService service(InMemoryAttendanceStore store, Clock clock) {
     return new AttendanceServiceImpl(
-        ip -> {},
+        (ip, device) -> {},
         signer(clock),
         store.sessions,
         store.enrollments,

@@ -168,7 +168,7 @@ class AttendanceServiceImplTest {
 
   @Test
   void rateLimitStopsBeforeAnythingElse() {
-    doThrow(new RateLimitExceededException()).when(rateLimit).check(IP);
+    doThrow(new RateLimitExceededException()).when(rateLimit).check(IP, DEVICE);
     Instant now = START.plusSeconds(60);
     assertThatThrownBy(() -> serviceAt(now).register(tokenAt(now), "A12345", DEVICE, IP))
         .isInstanceOf(RateLimitExceededException.class);

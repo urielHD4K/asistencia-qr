@@ -29,3 +29,7 @@ app:
     base-url: ${APP_FRONTEND_BASE_URL:http://localhost:5173}
   cors:
     allowed-origins: ${APP_CORS_ALLOWED_ORIGINS:}
+  rate-limit:
+    # Requisito 6.9 / ADR 0011: los salones comparten IP pública por NAT.
+    per-device-per-minute: ${APP_RATE_LIMIT_PER_DEVICE_PER_MINUTE:10}
+    per-ip-per-minute: ${APP_RATE_LIMIT_PER_IP_PER_MINUTE:300}
