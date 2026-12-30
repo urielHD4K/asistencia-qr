@@ -1,0 +1,1402 @@
+openapi: 3.1.0
+info:
+  title: AsistenciaQR API
+  version: 1.0.0
+  summary: API para registrar asistencia escolar con códigos QR rotativos.
+  description: |
+    API REST del backend de AsistenciaQR. Todas las rutas exigen un JWT de Amazon Cognito
+    en la cabecera `Authorization: Bearer <token>`, salvo las rutas `/api/v1/public/**`,
+    que usa el alumno sin cuenta desde la página de registro.
+
+    Los identificadores de grupo, sesión y carga son ULID. Las fechas y horas se expresan en
+    ISO-8601 UTC. Los filtros de fecha (`from`, `to`) usan días calendario en la zona
+    `America/Mexico_City`, ambos inclusive.
+
+    Un grupo inexistente o de otro profesor responde `404 NOT_FOUND` para no revelar su existencia.
+  license:
+    name: MIT
+    identifier: MIT
+servers:
+  - url: http://localhost:8080
+    description: Desarrollo local (perfil `local`, autenticación simulada con la cabecera `X-Debug-User`).
+  - url: https://{apiId}.execute-api.{region}.amazonaws.com
+    description: API Gateway HTTP API desplegada con SAM.
+    variables:
+      apiId:
+        default: abcdef1234
+        description: Identificador de la HTTP API de API Gateway.
+      region:
+        default: us-east-1
+        description: Región de AWS.
+security:
+  - cognitoJwt: []
+tags:
+  - name: Grupos
+    description: Alta, consulta, edición y eliminación de grupos del profesor.
+  - name: Alumnos
+    description: Inscripción, baja y anonimización de alumnos.
+  - name: Importación CSV
+    description: Carga masiva de alumnos desde un archivo CSV en S3.
+  - name: Sesiones
+    description: Sesiones de clase y emisión del QR rotativo.
+  - name: Asistencia
+    description: Consulta y corrección manual de asistencia por sesión.
+  - name: Estadísticas
+    description: Porcentajes de asistencia por grupo y alumno.
+  - name: Reportes
+    description: Generación de reportes PDF o XLSX.
+  - name: Público
+    description: Rutas sin autenticación usadas por el alumno al escanear el QR.
+
+paths:
+  /api/v1/groups:
+    get:
+      tags: [Grupos]
+      operationId: listGroups
+      summary: Listar grupos del profesor
+      description: Devuelve los grupos del profesor autenticado con su porcentaje de asistencia (null si no hay sesiones cerradas).
+      responses:
+        '200':
+          description: Grupos del profesor.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/GroupResponse'
+              examples:
+                grupos:
+                  value:
+                    - id: 01JH8Z3K4M5N6P7Q8R9S0T1V2W
+                      name: Grupo 3A
+                      subject: Programación Orientada a Objetos
+                      period: 2026-1
+                      createdAt: '2026-01-10T16:00:00Z'
+                      attendancePercentage: 87.5
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/InternalError'
+    post:
+      tags: [Grupos]
+      operationId: createGroup
+      summary: Crear grupo
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GroupRequest'
+            examples:
+              grupo:
+                $ref: '#/components/examples/GroupRequest'
+      responses:
+        '201':
+          description: Grupo creado.
+          headers:
+            Location:
+              $ref: '#/components/headers/Location'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GroupResponse'
+              examples:
+                grupo:
+                  $ref: '#/components/examples/GroupResponse'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /api/v1/groups/{gid}:
+    parameters:
+      - $ref: '#/components/parameters/GroupId'
+    get:
+      tags: [Grupos]
+      operationId: getGroup
+      summary: Obtener detalle de un grupo
+      responses:
+        '200':
+          description: Detalle del grupo. `attendancePercentage` no se calcula aquí y se omite como null.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GroupResponse'
+              examples:
+                grupo:
+                  $ref: '#/components/examples/GroupResponse'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+    put:
+      tags: [Grupos]
+      operationId: updateGroup
+      summary: Actualizar grupo
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GroupRequest'
+            examples:
+              grupo:
+                $ref: '#/components/examples/GroupRequest'
+      responses:
+        '200':
+          description: Grupo actualizado.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GroupResponse'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/InternalError'
+    delete:
+      tags: [Grupos]
+      operationId: deleteGroup
+      summary: Eliminar grupo en cascada
+      description: Elimina el grupo junto con sus inscripciones, sesiones y registros de asistencia.
+      responses:
+        '204':
+          description: Grupo eliminado.
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /api/v1/groups/{gid}/students:
+    parameters:
+      - $ref: '#/components/parameters/GroupId'
+    get:
+      tags: [Alumnos]
+      operationId: listStudents
+      summary: Listar alumnos del grupo
+      description: Alumnos inscritos ordenados por nombre (orden alfabético en español, sin distinguir acentos ni mayúsculas).
+      responses:
+        '200':
+          description: Alumnos inscritos.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/StudentResponse'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+    post:
+      tags: [Alumnos]
+      operationId: addStudent
+      summary: Inscribir un alumno
+      description: Inscribe un alumno en el grupo. La matrícula se normaliza a mayúsculas.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AddStudentRequest'
+            examples:
+              alumno:
+                $ref: '#/components/examples/AddStudentRequest'
+      responses:
+        '201':
+          description: Alumno inscrito.
+          headers:
+            Location:
+              $ref: '#/components/headers/Location'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StudentResponse'
+              examples:
+                alumno:
+                  $ref: '#/components/examples/StudentResponse'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /api/v1/groups/{gid}/students/{matricula}:
+    parameters:
+      - $ref: '#/components/parameters/GroupId'
+      - $ref: '#/components/parameters/Matricula'
+    delete:
+      tags: [Alumnos]
+      operationId: removeStudent
+      summary: Dar de baja a un alumno del grupo
+      responses:
+        '204':
+          description: Alumno dado de baja.
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /api/v1/students/{matricula}:
+    parameters:
+      - $ref: '#/components/parameters/Matricula'
+    delete:
+      tags: [Alumnos]
+      operationId: anonymizeStudent
+      summary: Anonimizar alumno
+      description: Anonimiza los datos personales del alumno. Solo se permite si está inscrito en algún grupo del profesor.
+      responses:
+        '204':
+          description: Alumno anonimizado.
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /api/v1/groups/{gid}/imports:
+    parameters:
+      - $ref: '#/components/parameters/GroupId'
+    post:
+      tags: [Importación CSV]
+      operationId: requestCsvUpload
+      summary: Solicitar URL prefirmada para subir un CSV
+      description: |
+        Devuelve una URL prefirmada de S3 para subir con `PUT` un CSV UTF-8 con encabezado
+        `matricula,nombre,correo` y como máximo 500 filas de datos.
+      responses:
+        '201':
+          description: URL de carga emitida.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UploadTicketResponse'
+              examples:
+                ticket:
+                  $ref: '#/components/examples/UploadTicketResponse'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /api/v1/groups/{gid}/imports/{uploadId}/process:
+    parameters:
+      - $ref: '#/components/parameters/GroupId'
+      - name: uploadId
+        in: path
+        required: true
+        description: ULID de la carga devuelto al solicitar la URL.
+        schema:
+          $ref: '#/components/schemas/Ulid'
+    post:
+      tags: [Importación CSV]
+      operationId: processCsvUpload
+      summary: Procesar el CSV subido
+      description: Inscribe las filas válidas no duplicadas e informa las filas rechazadas con su número de línea.
+      responses:
+        '200':
+          description: Resultado de la importación.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CsvImportResponse'
+              examples:
+                resultado:
+                  $ref: '#/components/examples/CsvImportResponse'
+        '400':
+          description: Petición inválida o CSV rechazado completo (encabezado incorrecto o más de 500 filas).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              examples:
+                csvInvalido:
+                  $ref: '#/components/examples/InvalidCsvError'
+                validacion:
+                  $ref: '#/components/examples/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /api/v1/groups/{gid}/sessions:
+    parameters:
+      - $ref: '#/components/parameters/GroupId'
+    post:
+      tags: [Sesiones]
+      operationId: startSession
+      summary: Iniciar sesión de clase
+      description: |
+        Abre una sesión de clase. El cuerpo es opcional; sin él se usan 5 minutos de duración y
+        3 de umbral de retardo. Solo puede haber una sesión abierta por grupo.
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StartSessionRequest'
+            examples:
+              sesion:
+                $ref: '#/components/examples/StartSessionRequest'
+      responses:
+        '201':
+          description: Sesión abierta.
+          headers:
+            Location:
+              $ref: '#/components/headers/Location'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClassSessionResponse'
+              examples:
+                sesion:
+                  $ref: '#/components/examples/ClassSessionResponse'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/InternalError'
+    get:
+      tags: [Sesiones]
+      operationId: listSessions
+      summary: Historial de sesiones
+      description: Sesiones del grupo de la más reciente a la más antigua, 20 por página.
+      parameters:
+        - name: cursor
+          in: query
+          required: false
+          description: Cursor opaco devuelto en `nextCursor` de la página anterior.
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Página de sesiones.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SessionPageResponse'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /api/v1/groups/{gid}/sessions/{sid}/close:
+    parameters:
+      - $ref: '#/components/parameters/GroupId'
+      - $ref: '#/components/parameters/SessionId'
+    post:
+      tags: [Sesiones]
+      operationId: closeSession
+      summary: Cerrar sesión de clase
+      responses:
+        '200':
+          description: Sesión cerrada.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClassSessionResponse'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /api/v1/groups/{gid}/sessions/{sid}/qr:
+    parameters:
+      - $ref: '#/components/parameters/GroupId'
+      - $ref: '#/components/parameters/SessionId'
+    get:
+      tags: [Sesiones]
+      operationId: issueQr
+      summary: Emitir el QR vigente
+      description: Devuelve un Token_QR firmado válido 30 segundos, la imagen PNG del QR, el número de asistentes y los intentos bloqueados.
+      responses:
+        '200':
+          description: QR emitido.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/QrTicket'
+              examples:
+                qr:
+                  $ref: '#/components/examples/QrTicket'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /api/v1/groups/{gid}/sessions/{sid}/attendance:
+    parameters:
+      - $ref: '#/components/parameters/GroupId'
+      - $ref: '#/components/parameters/SessionId'
+    get:
+      tags: [Asistencia]
+      operationId: listSessionAttendance
+      summary: Asistencia de una sesión
+      description: Registros de la sesión. Si la sesión está cerrada, los alumnos sin registro aparecen como AUSENTE.
+      responses:
+        '200':
+          description: Asistencia de la sesión.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SessionAttendanceResponse'
+              examples:
+                asistencia:
+                  $ref: '#/components/examples/SessionAttendanceResponse'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /api/v1/groups/{gid}/sessions/{sid}/attendance/{matricula}:
+    parameters:
+      - $ref: '#/components/parameters/GroupId'
+      - $ref: '#/components/parameters/SessionId'
+      - name: matricula
+        in: path
+        required: true
+        description: Matrícula del alumno (el controlador no valida su formato).
+        schema:
+          type: string
+    put:
+      tags: [Asistencia]
+      operationId: correctAttendance
+      summary: Corregir asistencia manualmente
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CorrectAttendanceRequest'
+            examples:
+              justificar:
+                $ref: '#/components/examples/CorrectAttendanceRequest'
+      responses:
+        '200':
+          description: Registro corregido.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AttendanceEntry'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /api/v1/groups/{gid}/dashboard:
+    parameters:
+      - $ref: '#/components/parameters/GroupId'
+    get:
+      tags: [Estadísticas]
+      operationId: getDashboard
+      summary: Porcentajes de asistencia del grupo
+      parameters:
+        - $ref: '#/components/parameters/From'
+        - $ref: '#/components/parameters/To'
+      responses:
+        '200':
+          description: Resumen de asistencia.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DashboardResponse'
+              examples:
+                resumen:
+                  $ref: '#/components/examples/DashboardResponse'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /api/v1/groups/{gid}/reports:
+    parameters:
+      - $ref: '#/components/parameters/GroupId'
+    post:
+      tags: [Reportes]
+      operationId: createReport
+      summary: Generar reporte
+      description: Genera un reporte PDF o XLSX del rango indicado y devuelve una URL prefirmada de descarga.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateReportRequest'
+            examples:
+              pdf:
+                $ref: '#/components/examples/CreateReportRequest'
+      responses:
+        '201':
+          description: Reporte generado.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReportResponse'
+              examples:
+                reporte:
+                  $ref: '#/components/examples/ReportResponse'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /api/v1/public/sessions:
+    get:
+      tags: [Público]
+      operationId: getPublicSession
+      summary: Datos públicos de la sesión del QR
+      description: Devuelve el nombre del grupo y la hora de cierre para mostrar en la página de registro.
+      security: []
+      parameters:
+        - name: token
+          in: query
+          required: true
+          description: Token_QR leído del código.
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 512
+      responses:
+        '200':
+          description: Sesión vigente.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PublicSessionInfo'
+              examples:
+                sesion:
+                  $ref: '#/components/examples/PublicSessionInfo'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '410':
+          $ref: '#/components/responses/QrExpired'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /api/v1/public/attendance:
+    post:
+      tags: [Público]
+      operationId: registerAttendance
+      summary: Registrar asistencia del alumno
+      description: |
+        Registra la asistencia con el Token_QR vigente. Cada Id_Dispositivo puede registrar
+        una sola matrícula por sesión. Límite de 10 intentos por minuto por IP.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterAttendanceRequest'
+            examples:
+              registro:
+                $ref: '#/components/examples/RegisterAttendanceRequest'
+      responses:
+        '201':
+          description: Asistencia registrada como PRESENTE o RETARDO.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AttendanceRegisteredResponse'
+              examples:
+                registrado:
+                  $ref: '#/components/examples/AttendanceRegisteredResponse'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          description: La matrícula ya registró asistencia o el dispositivo ya registró a otro alumno.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              examples:
+                duplicado:
+                  $ref: '#/components/examples/ConflictError'
+                dispositivo:
+                  $ref: '#/components/examples/DeviceAlreadyUsedError'
+        '410':
+          $ref: '#/components/responses/QrExpired'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+components:
+  securitySchemes:
+    cognitoJwt:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: ID/Access token de Amazon Cognito validado por el autorizador JWT de API Gateway.
+
+  headers:
+    Location:
+      description: URL del recurso creado.
+      schema:
+        type: string
+
+  parameters:
+    GroupId:
+      name: gid
+      in: path
+      required: true
+      description: ULID del grupo.
+      schema:
+        $ref: '#/components/schemas/Ulid'
+    SessionId:
+      name: sid
+      in: path
+      required: true
+      description: ULID de la sesión.
+      schema:
+        $ref: '#/components/schemas/Ulid'
+    Matricula:
+      name: matricula
+      in: path
+      required: true
+      description: Matrícula del alumno.
+      schema:
+        $ref: '#/components/schemas/Matricula'
+    From:
+      name: from
+      in: query
+      required: false
+      description: Fecha inicial inclusive (AAAA-MM-DD). Debe ser menor o igual que `to`.
+      schema:
+        $ref: '#/components/schemas/Date'
+    To:
+      name: to
+      in: query
+      required: false
+      description: Fecha final inclusive (AAAA-MM-DD).
+      schema:
+        $ref: '#/components/schemas/Date'
+
+  schemas:
+    Ulid:
+      type: string
+      pattern: '^[0-7][0-9A-HJKMNP-TV-Z]{25}$'
+      examples: [01JH8Z3K4M5N6P7Q8R9S0T1V2W]
+    Matricula:
+      type: string
+      pattern: '^[A-Za-z0-9]{4,20}$'
+      description: 4 a 20 caracteres alfanuméricos; se normaliza a mayúsculas.
+      examples: [A01234567]
+    Date:
+      type: string
+      pattern: '^\d{4}-\d{2}-\d{2}$'
+      examples: ['2026-01-15']
+    Period:
+      type: string
+      pattern: '^\d{4}-[1-3]$'
+      description: Año y periodo (1 a 3).
+      examples: [2026-1]
+    SessionStatus:
+      type: string
+      enum: [OPEN, CLOSED]
+    AttendanceStatus:
+      type: string
+      enum: [PRESENTE, RETARDO, AUSENTE, JUSTIFICADO]
+
+    GroupRequest:
+      type: object
+      required: [name, subject, period]
+      properties:
+        name:
+          type: string
+          minLength: 3
+          maxLength: 80
+          description: Se recortan espacios al inicio y al final antes de validar.
+        subject:
+          type: string
+          minLength: 3
+          maxLength: 80
+        period:
+          $ref: '#/components/schemas/Period'
+    GroupResponse:
+      type: object
+      required: [id, name, subject, period, createdAt]
+      properties:
+        id:
+          $ref: '#/components/schemas/Ulid'
+        name:
+          type: string
+        subject:
+          type: string
+        period:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        attendancePercentage:
+          type: [number, 'null']
+          minimum: 0
+          maximum: 100
+          description: Porcentaje del grupo con un decimal; null si no hay sesiones cerradas o en el detalle.
+
+    AddStudentRequest:
+      type: object
+      required: [matricula, name, email]
+      properties:
+        matricula:
+          $ref: '#/components/schemas/Matricula'
+        name:
+          type: string
+          minLength: 2
+          maxLength: 120
+          description: 2 a 120 caracteres tras recortar espacios.
+        email:
+          type: string
+          format: email
+          maxLength: 254
+    StudentResponse:
+      type: object
+      required: [matricula, name, email, enrolledAt]
+      properties:
+        matricula:
+          type: string
+        name:
+          type: string
+        email:
+          type: string
+        enrolledAt:
+          type: string
+          format: date-time
+
+    UploadTicketResponse:
+      type: object
+      required: [uploadId, uploadUrl, expiresAt, maxBytes]
+      properties:
+        uploadId:
+          $ref: '#/components/schemas/Ulid'
+        uploadUrl:
+          type: string
+          format: uri
+          description: URL prefirmada de S3 para `PUT`.
+        expiresAt:
+          type: string
+          format: date-time
+        maxBytes:
+          type: integer
+          format: int64
+          description: Tamaño máximo aceptado del archivo en bytes.
+    CsvImportResponse:
+      type: object
+      required: [enrolled, rejected, rejectedRows]
+      properties:
+        enrolled:
+          type: integer
+        rejected:
+          type: integer
+        rejectedRows:
+          type: array
+          items:
+            type: object
+            required: [line, reason]
+            properties:
+              line:
+                type: integer
+                description: Número de línea real en el archivo.
+              reason:
+                type: string
+
+    StartSessionRequest:
+      type: object
+      description: 'Restricción cruzada: 0 ≤ lateThresholdMinutes < durationMinutes.'
+      properties:
+        durationMinutes:
+          type: integer
+          minimum: 1
+          maximum: 30
+          default: 5
+        lateThresholdMinutes:
+          type: integer
+          minimum: 0
+          maximum: 29
+          default: 3
+    ClassSessionResponse:
+      type: object
+      required: [id, startedAt, endsAt, durationMinutes, lateThresholdMinutes, status, blockedAttempts]
+      properties:
+        id:
+          $ref: '#/components/schemas/Ulid'
+        startedAt:
+          type: string
+          format: date-time
+        endsAt:
+          type: string
+          format: date-time
+        durationMinutes:
+          type: integer
+        lateThresholdMinutes:
+          type: integer
+        status:
+          $ref: '#/components/schemas/SessionStatus'
+        closedAt:
+          type: [string, 'null']
+          format: date-time
+        blockedAttempts:
+          type: integer
+          description: Intentos rechazados por DEVICE_ALREADY_USED.
+    SessionPageResponse:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          maxItems: 20
+          items:
+            $ref: '#/components/schemas/ClassSessionResponse'
+        nextCursor:
+          type: [string, 'null']
+          description: Cursor de la siguiente página; null si no hay más.
+    QrTicket:
+      type: object
+      required: [token, url, pngBase64, expiresAt, sessionEndsAt, attendeeCount, blockedAttempts]
+      properties:
+        token:
+          type: string
+          description: Token_QR firmado con HMAC-SHA256 (`payload.firma` en base64url).
+        url:
+          type: string
+          format: uri
+          description: URL de la página de registro que codifica el QR.
+        pngBase64:
+          type: string
+          contentEncoding: base64
+          contentMediaType: image/png
+        expiresAt:
+          type: string
+          format: date-time
+        sessionEndsAt:
+          type: string
+          format: date-time
+        attendeeCount:
+          type: integer
+        blockedAttempts:
+          type: integer
+
+    AttendanceEntry:
+      type: object
+      required: [matricula, name, status, manual]
+      properties:
+        matricula:
+          type: string
+        name:
+          type: string
+        status:
+          $ref: '#/components/schemas/AttendanceStatus'
+        recordedAt:
+          type: [string, 'null']
+          format: date-time
+          description: Null para ausentes derivados.
+        manual:
+          type: boolean
+          description: Verdadero si el profesor corrigió el registro.
+    SessionAttendanceResponse:
+      type: object
+      required: [sessionStatus, blockedAttempts, entries]
+      properties:
+        sessionStatus:
+          $ref: '#/components/schemas/SessionStatus'
+        blockedAttempts:
+          type: integer
+        entries:
+          type: array
+          items:
+            $ref: '#/components/schemas/AttendanceEntry'
+    CorrectAttendanceRequest:
+      type: object
+      required: [status]
+      properties:
+        status:
+          type: string
+          enum: [PRESENTE, RETARDO, AUSENTE, JUSTIFICADO, PRESENT, LATE, ABSENT, EXCUSED]
+          description: Estado en español o su nombre interno en inglés. El servidor no distingue mayúsculas.
+          examples: [JUSTIFICADO]
+
+    DashboardResponse:
+      type: object
+      required: [closedSessions, students]
+      properties:
+        groupPercentage:
+          type: [number, 'null']
+          minimum: 0
+          maximum: 100
+          description: Promedio de los porcentajes de los alumnos; null sin sesiones cerradas.
+        closedSessions:
+          type: integer
+        students:
+          type: array
+          items:
+            type: object
+            required: [matricula, name, present, late, absent, excused, sessions]
+            properties:
+              matricula:
+                type: string
+              name:
+                type: string
+              present:
+                type: integer
+              late:
+                type: integer
+              absent:
+                type: integer
+              excused:
+                type: integer
+              sessions:
+                type: integer
+              percentage:
+                type: [number, 'null']
+                minimum: 0
+                maximum: 100
+
+    CreateReportRequest:
+      type: object
+      required: [format]
+      properties:
+        format:
+          type: string
+          enum: [PDF, XLSX]
+        from:
+          $ref: '#/components/schemas/Date'
+        to:
+          $ref: '#/components/schemas/Date'
+    ReportResponse:
+      type: object
+      required: [url, expiresAt, fileName]
+      properties:
+        url:
+          type: string
+          format: uri
+          description: URL prefirmada de descarga.
+        expiresAt:
+          type: string
+          format: date-time
+        fileName:
+          type: string
+
+    PublicSessionInfo:
+      type: object
+      required: [groupName, endsAt]
+      properties:
+        groupName:
+          type: string
+        endsAt:
+          type: string
+          format: date-time
+    RegisterAttendanceRequest:
+      type: object
+      required: [token, matricula, deviceId]
+      properties:
+        token:
+          type: string
+          minLength: 1
+          maxLength: 512
+        matricula:
+          $ref: '#/components/schemas/Matricula'
+        deviceId:
+          type: string
+          pattern: '^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$'
+          description: UUID v4 generado por el navegador y guardado en `localStorage`.
+    AttendanceRegisteredResponse:
+      type: object
+      required: [studentName, matricula, status, recordedAt]
+      properties:
+        studentName:
+          type: string
+        matricula:
+          type: string
+        status:
+          type: string
+          enum: [PRESENTE, RETARDO]
+        recordedAt:
+          type: string
+          format: date-time
+
+    ApiError:
+      type: object
+      description: Error_Estándar. `fieldErrors` solo aparece en errores de validación.
+      required: [timestamp, status, error, code, message, path]
+      properties:
+        timestamp:
+          type: string
+          format: date-time
+        status:
+          type: integer
+        error:
+          type: string
+          description: Frase HTTP del estado.
+        code:
+          type: string
+          enum:
+            - VALIDATION_ERROR
+            - UNAUTHORIZED
+            - NOT_FOUND
+            - CONFLICT
+            - DEVICE_ALREADY_USED
+            - QR_EXPIRED
+            - INVALID_CSV
+            - RATE_LIMITED
+            - INTERNAL_ERROR
+        message:
+          type: string
+        path:
+          type: string
+        fieldErrors:
+          type: array
+          items:
+            type: object
+            required: [field, message]
+            properties:
+              field:
+                type: string
+              message:
+                type: string
+
+  responses:
+    ValidationError:
+      description: Petición inválida (campos, parámetros, JSON mal formado, cursor o rango de fechas).
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiError'
+          examples:
+            validacion:
+              $ref: '#/components/examples/ValidationError'
+    Unauthorized:
+      description: JWT ausente o inválido.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiError'
+          examples:
+            noAutorizado:
+              $ref: '#/components/examples/UnauthorizedError'
+    NotFound:
+      description: El recurso no existe o pertenece a otro profesor.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiError'
+          examples:
+            noEncontrado:
+              $ref: '#/components/examples/NotFoundError'
+    Conflict:
+      description: El recurso ya existe o está en un estado incompatible.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiError'
+          examples:
+            conflicto:
+              $ref: '#/components/examples/ConflictError'
+    QrExpired:
+      description: Token_QR con firma inválida, vencido o de una sesión cerrada.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiError'
+          examples:
+            vencido:
+              $ref: '#/components/examples/QrExpiredError'
+    RateLimited:
+      description: Más de 10 intentos por minuto desde la misma IP.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiError'
+          examples:
+            limite:
+              $ref: '#/components/examples/RateLimitedError'
+    InternalError:
+      description: Error inesperado.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiError'
+          examples:
+            interno:
+              $ref: '#/components/examples/InternalError'
+
+  examples:
+    GroupRequest:
+      value:
+        name: Grupo 3A
+        subject: Programación Orientada a Objetos
+        period: 2026-1
+    GroupResponse:
+      value:
+        id: 01JH8Z3K4M5N6P7Q8R9S0T1V2W
+        name: Grupo 3A
+        subject: Programación Orientada a Objetos
+        period: 2026-1
+        createdAt: '2026-01-10T16:00:00Z'
+        attendancePercentage: 87.5
+    AddStudentRequest:
+      value:
+        matricula: A01234567
+        name: María Peña
+        email: maria.pena@example.com
+    StudentResponse:
+      value:
+        matricula: A01234567
+        name: María Peña
+        email: maria.pena@example.com
+        enrolledAt: '2026-01-10T16:05:00Z'
+    UploadTicketResponse:
+      value:
+        uploadId: 01JH8Z9A1B2C3D4E5F6G7H8J9K
+        uploadUrl: https://asistenciaqr-files.s3.amazonaws.com/csv/01JH8Z9A1B2C3D4E5F6G7H8J9K.csv?X-Amz-Signature=abc
+        expiresAt: '2026-01-10T16:20:00Z'
+        maxBytes: 1048576
+    CsvImportResponse:
+      value:
+        enrolled: 28
+        rejected: 2
+        rejectedRows:
+          - line: 5
+            reason: Matrícula inválida
+          - line: 12
+            reason: Matrícula repetida en el archivo
+    StartSessionRequest:
+      value:
+        durationMinutes: 10
+        lateThresholdMinutes: 5
+    ClassSessionResponse:
+      value:
+        id: 01JH9A0B1C2D3E4F5G6H7J8K9M
+        startedAt: '2026-01-15T15:00:00Z'
+        endsAt: '2026-01-15T15:10:00Z'
+        durationMinutes: 10
+        lateThresholdMinutes: 5
+        status: OPEN
+        closedAt: null
+        blockedAttempts: 0
+    QrTicket:
+      value:
+        token: eyJ2IjoxLCJzaWQiOiIwMUpIOUEwQjFDMkQzRTRGNUc2SDdKOEs5TSJ9.c2lnbmF0dXJl
+        url: https://d1234.cloudfront.net/r?t=eyJ2IjoxLCJzaWQiOiIwMUpIOUEwQjFDMkQzRTRGNUc2SDdKOEs5TSJ9.c2lnbmF0dXJl
+        pngBase64: iVBORw0KGgoAAAANSUhEUgAA
+        expiresAt: '2026-01-15T15:00:30Z'
+        sessionEndsAt: '2026-01-15T15:10:00Z'
+        attendeeCount: 12
+        blockedAttempts: 1
+    SessionAttendanceResponse:
+      value:
+        sessionStatus: CLOSED
+        blockedAttempts: 1
+        entries:
+          - matricula: A01234567
+            name: María Peña
+            status: PRESENTE
+            recordedAt: '2026-01-15T15:01:12Z'
+            manual: false
+          - matricula: A07654321
+            name: Juan López
+            status: AUSENTE
+            recordedAt: null
+            manual: false
+    CorrectAttendanceRequest:
+      value:
+        status: JUSTIFICADO
+    DashboardResponse:
+      value:
+        groupPercentage: 87.5
+        closedSessions: 4
+        students:
+          - matricula: A01234567
+            name: María Peña
+            present: 3
+            late: 1
+            absent: 0
+            excused: 0
+            sessions: 4
+            percentage: 100.0
+          - matricula: A07654321
+            name: Juan López
+            present: 2
+            late: 0
+            absent: 1
+            excused: 1
+            sessions: 4
+            percentage: 75.0
+    CreateReportRequest:
+      value:
+        format: PDF
+        from: '2026-01-01'
+        to: '2026-01-31'
+    ReportResponse:
+      value:
+        url: https://asistenciaqr-files.s3.amazonaws.com/reports/reporte.pdf?X-Amz-Signature=abc
+        expiresAt: '2026-01-31T18:15:00Z'
+        fileName: asistencia-grupo-3a-2026-01-01-2026-01-31.pdf
+    PublicSessionInfo:
+      value:
+        groupName: Grupo 3A
+        endsAt: '2026-01-15T15:10:00Z'
+    RegisterAttendanceRequest:
+      value:
+        token: eyJ2IjoxLCJzaWQiOiIwMUpIOUEwQjFDMkQzRTRGNUc2SDdKOEs5TSJ9.c2lnbmF0dXJl
+        matricula: A01234567
+        deviceId: 3f1c2b4a-9d8e-4f7a-8b6c-5d4e3f2a1b0c
+    AttendanceRegisteredResponse:
+      value:
+        studentName: María Peña
+        matricula: A01234567
+        status: PRESENTE
+        recordedAt: '2026-01-15T15:01:12Z'
+
+    ValidationError:
+      value:
+        timestamp: '2026-01-15T15:04:05Z'
+        status: 400
+        error: Bad Request
+        code: VALIDATION_ERROR
+        message: La petición contiene campos inválidos
+        path: /api/v1/groups
+        fieldErrors:
+          - field: period
+            message: Debe tener formato AAAA-N
+    InvalidCsvError:
+      value:
+        timestamp: '2026-01-15T15:04:05Z'
+        status: 400
+        error: Bad Request
+        code: INVALID_CSV
+        message: El archivo CSV no es válido
+        path: /api/v1/groups/01JH8Z3K4M5N6P7Q8R9S0T1V2W/imports/01JH8Z9A1B2C3D4E5F6G7H8J9K/process
+    UnauthorizedError:
+      value:
+        timestamp: '2026-01-15T15:04:05Z'
+        status: 401
+        error: Unauthorized
+        code: UNAUTHORIZED
+        message: Se requiere autenticación
+        path: /api/v1/groups
+    NotFoundError:
+      value:
+        timestamp: '2026-01-15T15:04:05Z'
+        status: 404
+        error: Not Found
+        code: NOT_FOUND
+        message: El recurso solicitado no existe
+        path: /api/v1/groups/01JH8Z3K4M5N6P7Q8R9S0T1V2W
+    ConflictError:
+      value:
+        timestamp: '2026-01-15T15:04:05Z'
+        status: 409
+        error: Conflict
+        code: CONFLICT
+        message: El recurso ya existe o está en un estado incompatible
+        path: /api/v1/public/attendance
+    DeviceAlreadyUsedError:
+      value:
+        timestamp: '2026-01-15T15:04:05Z'
+        status: 409
+        error: Conflict
+        code: DEVICE_ALREADY_USED
+        message: Este dispositivo ya registró a otro alumno en esta sesión
+        path: /api/v1/public/attendance
+    QrExpiredError:
+      value:
+        timestamp: '2026-01-15T15:04:05Z'
+        status: 410
+        error: Gone
+        code: QR_EXPIRED
+        message: El código QR expiró o la sesión está cerrada
+        path: /api/v1/public/attendance
+    RateLimitedError:
+      value:
+        timestamp: '2026-01-15T15:04:05Z'
+        status: 429
+        error: Too Many Requests
+        code: RATE_LIMITED
+        message: Demasiados intentos, espera un minuto
+        path: /api/v1/public/attendance
+    InternalError:
+      value:
+        timestamp: '2026-01-15T15:04:05Z'
+        status: 500
+        error: Internal Server Error
+        code: INTERNAL_ERROR
+        message: Ocurrió un error inesperado
+        path: /api/v1/groups

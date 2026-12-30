@@ -1,0 +1,8 @@
+extends:
+  - recommended
+apis:
+  asistenciaqr:
+    root: docs/api/openapi.yaml
+rules:
+  # El servidor local (http://localhost:8080) se documenta a propósito.
+  no-server-example.com: off
