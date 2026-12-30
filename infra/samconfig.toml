@@ -1,0 +1,42 @@
+# Configuración de SAM CLI por ambiente. Uso: sam deploy --config-env dev|prod
+# AlertEmail NO se guarda aquí: pásalo con --parameter-overrides o desde scripts/deploy.
+version = 0.1
+
+[default.global.parameters]
+region = "us-east-1"
+
+[dev.global.parameters]
+stack_name = "asistenciaqr-dev"
+region = "us-east-1"
+
+[dev.build.parameters]
+cached = true
+parallel = true
+
+[dev.deploy.parameters]
+stack_name = "asistenciaqr-dev"
+region = "us-east-1"
+capabilities = "CAPABILITY_IAM"
+resolve_s3 = true
+confirm_changeset = false
+fail_on_empty_changeset = false
+tags = "project=asistenciaqr environment=dev"
+parameter_overrides = "Environment=dev"
+
+[prod.global.parameters]
+stack_name = "asistenciaqr-prod"
+region = "us-east-1"
+
+[prod.build.parameters]
+cached = true
+parallel = true
+
+[prod.deploy.parameters]
+stack_name = "asistenciaqr-prod"
+region = "us-east-1"
+capabilities = "CAPABILITY_IAM"
+resolve_s3 = true
+confirm_changeset = true
+fail_on_empty_changeset = false
+tags = "project=asistenciaqr environment=prod"
+parameter_overrides = "Environment=prod"
