@@ -381,7 +381,9 @@
             <artifactId>spring-boot-maven-plugin</artifactId>
             <executions>
               <execution>
-                <id>repackage-exec</id>
+                <!-- Same id as the execution inherited from spring-boot-starter-parent, so the jar is
+                     repackaged once; a second id would repackage the repackaged jar. -->
+                <id>repackage</id>
                 <goals>
                   <goal>repackage</goal>
                 </goals>
