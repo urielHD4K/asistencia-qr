@@ -23,6 +23,7 @@ import com.urielhernandez.asistenciaqr.exception.ResourceNotFoundException;
 import com.urielhernandez.asistenciaqr.repository.AttendanceRepository;
 import com.urielhernandez.asistenciaqr.repository.ClassSessionRepository;
 import com.urielhernandez.asistenciaqr.repository.EnrollmentRepository;
+import com.urielhernandez.asistenciaqr.repository.GroupRepository;
 import com.urielhernandez.asistenciaqr.util.QrSigningKey;
 import com.urielhernandez.asistenciaqr.util.QrTokenSigner;
 import java.time.Clock;
@@ -59,7 +60,83 @@ class AttendanceServiceImplTest {
   private AttendanceServiceImpl serviceAt(Instant now) {
     Clock clock = Clock.fixed(now, ZoneOffset.UTC);
     QrTokenSigner signer = new QrTokenSigner(new QrSigningKey(new byte[32]), clock);
-    return new AttendanceServiceImpl(rateLimit, signer, sessions, enrollments, attendance, clock);
+    return new AttendanceServiceImpl(
+        rateLimit, signer, sessions, enrollments, attendance, clock, groups);
+  }
+
+  private static final String TEACHER = "teacher-1";
+  private final GroupRepository groups = mock(GroupRepository.class);
+
+  private void ownedGroupAndSession() {
+    when(groups.findById(TEACHER, GID))
+        .thenReturn(Optional.of(mock(com.urielhernandez.asistenciaqr.domain.Group.class)));
+    when(sessions.findById(GID, SID)).thenReturn(Optional.of(session));
+  }
+
+  @Test
+  void listBySessionDerivesAbsencesAfterClose() {
+    ownedGroupAndSession();
+    when(enrollments.findByGroup(GID))
+        .thenReturn(
+            java.util.List.of(
+                new Enrollment(GID, "A12345", "Ana Pérez", null, START.minusSeconds(60)),
+                new Enrollment(GID, "B22222", "Beto Ruiz", null, START.minusSeconds(60))));
+    AttendanceRecord ana =
+        new AttendanceRecord(
+            SID, GID, "A12345", START, AttendanceStatus.LATE, START.plusSeconds(400), false, null);
+    when(attendance.findBySession(SID)).thenReturn(java.util.List.of(ana));
+
+    SessionAttendance result = serviceAt(START.plusSeconds(3600)).listBySession(TEACHER, GID, SID);
+
+    assertThat(result.session()).isEqualTo(session);
+    assertThat(result.blockedAttempts()).isZero();
+    assertThat(result.entries())
+        .extracting(e -> e.matricula() + ":" + e.status())
+        .containsExactly("A12345:LATE", "B22222:ABSENT");
+  }
+
+  @Test
+  void listBySessionRejectsForeignGroupAndMissingSession() {
+    when(groups.findById(TEACHER, GID)).thenReturn(Optional.empty());
+    assertThatThrownBy(() -> serviceAt(START).listBySession(TEACHER, GID, SID))
+        .isInstanceOf(ResourceNotFoundException.class);
+
+    when(groups.findById(TEACHER, GID))
+        .thenReturn(Optional.of(mock(com.urielhernandez.asistenciaqr.domain.Group.class)));
+    when(sessions.findById(GID, SID)).thenReturn(Optional.empty());
+    assertThatThrownBy(() -> serviceAt(START).listBySession(TEACHER, GID, SID))
+        .isInstanceOf(ResourceNotFoundException.class);
+    verifyNoInteractions(attendance);
+  }
+
+  @Test
+  void correctUpdatesStatusAsManual() {
+    ownedGroupAndSession();
+    Instant now = START.plusSeconds(7200);
+    AttendanceRecord saved =
+        new AttendanceRecord(SID, GID, "A12345", START, AttendanceStatus.EXCUSED, now, true, now);
+    when(attendance.updateStatus(SID, GID, START, "A12345", AttendanceStatus.EXCUSED, now))
+        .thenReturn(saved);
+
+    AttendanceRecord result =
+        serviceAt(now).correct(TEACHER, GID, SID, "a12345", AttendanceStatus.EXCUSED);
+
+    assertThat(result).isEqualTo(saved);
+    assertThat(result.manual()).isTrue();
+  }
+
+  @Test
+  void correctRejectsUnknownStudent() {
+    ownedGroupAndSession();
+    when(enrollments.find(GID, "Z99999")).thenReturn(Optional.empty());
+    assertThatThrownBy(
+            () -> serviceAt(START).correct(TEACHER, GID, SID, "Z99999", AttendanceStatus.PRESENT))
+        .isInstanceOf(ResourceNotFoundException.class);
+    assertThatThrownBy(
+            () -> serviceAt(START).correct(TEACHER, GID, SID, "!!", AttendanceStatus.PRESENT))
+        .isInstanceOf(ResourceNotFoundException.class);
+    verify(attendance, never())
+        .updateStatus(anyString(), anyString(), any(), anyString(), any(), any());
   }
 
   private static String tokenAt(Instant now) {

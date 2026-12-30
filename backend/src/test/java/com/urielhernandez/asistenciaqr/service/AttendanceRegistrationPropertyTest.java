@@ -172,7 +172,13 @@ class AttendanceRegistrationPropertyTest {
 
   private static AttendanceService service(InMemoryAttendanceStore store, Clock clock) {
     return new AttendanceServiceImpl(
-        ip -> {}, signer(clock), store.sessions, store.enrollments, store.attendance, clock);
+        ip -> {},
+        signer(clock),
+        store.sessions,
+        store.enrollments,
+        store.attendance,
+        clock,
+        org.mockito.Mockito.mock(com.urielhernandez.asistenciaqr.repository.GroupRepository.class));
   }
 
   private static final class MutableClock extends Clock {

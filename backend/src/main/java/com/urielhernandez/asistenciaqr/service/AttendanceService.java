@@ -1,5 +1,7 @@
 package com.urielhernandez.asistenciaqr.service;
 
+import com.urielhernandez.asistenciaqr.domain.AttendanceRecord;
+import com.urielhernandez.asistenciaqr.domain.AttendanceStatus;
 import java.util.UUID;
 
 /** Registro de asistencia desde la Página_Registro pública. */
@@ -23,4 +25,31 @@ public interface AttendanceService {
    * @return nombre del grupo y fin de la sesión
    */
   PublicSessionInfo publicSessionInfo(String qrToken);
+
+  /**
+   * Lista de asistencia de una sesión del profesor, con ausencias derivadas.
+   *
+   * @param teacherId profesor autenticado
+   * @param groupId id del grupo
+   * @param sessionId id de la sesión
+   * @return filas por inscrito e intentos bloqueados
+   */
+  SessionAttendance listBySession(String teacherId, String groupId, String sessionId);
+
+  /**
+   * Corrección manual del estado de un alumno en una sesión.
+   *
+   * @param teacherId profesor autenticado
+   * @param groupId id del grupo
+   * @param sessionId id de la sesión
+   * @param matricula matrícula del alumno (se normaliza a mayúsculas)
+   * @param status estado nuevo
+   * @return el registro guardado con {@code manual=true}
+   */
+  AttendanceRecord correct(
+      String teacherId,
+      String groupId,
+      String sessionId,
+      String matricula,
+      AttendanceStatus status);
 }
