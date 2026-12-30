@@ -1,0 +1,33 @@
+.page {
+  max-width: 44rem;
+  margin: 0 auto;
+  padding: 1rem;
+  line-height: 1.6;
+  font-size: 1rem;
+  overflow-wrap: anywhere;
+}
+
+.page h1 {
+  font-size: 1.6rem;
+  margin-bottom: 0.25rem;
+}
+
+.page h2 {
+  font-size: 1.15rem;
+  margin-top: 1.5rem;
+}
+
+.page ul {
+  padding-left: 1.25rem;
+}
+
+.updated {
+  color: #555;
+  font-size: 0.9rem;
+}
+
+.note {
+  border-left: 4px solid #b26a00;
+  background: #fff8e1;
+  padding: 0.75rem 1rem;
+}

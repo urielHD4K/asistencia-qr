@@ -6,3 +6,13 @@ afterEach(() => {
   cleanup();
   localStorage.clear();
 });
+
+// Recharts' ResponsiveContainer needs ResizeObserver, which jsdom lacks.
+if (!('ResizeObserver' in globalThis)) {
+  class ResizeObserverStub {
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+  }
+  (globalThis as unknown as { ResizeObserver: unknown }).ResizeObserver = ResizeObserverStub;
+}
