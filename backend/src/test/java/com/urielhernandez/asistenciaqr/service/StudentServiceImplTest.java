@@ -10,14 +10,18 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import com.urielhernandez.asistenciaqr.domain.AttendanceStatus;
+import com.urielhernandez.asistenciaqr.domain.ClassSession;
 import com.urielhernandez.asistenciaqr.domain.Enrollment;
 import com.urielhernandez.asistenciaqr.domain.Group;
+import com.urielhernandez.asistenciaqr.domain.SessionAttendanceEntry;
 import com.urielhernandez.asistenciaqr.domain.Student;
 import com.urielhernandez.asistenciaqr.exception.ConflictException;
 import com.urielhernandez.asistenciaqr.exception.ResourceNotFoundException;
 import com.urielhernandez.asistenciaqr.repository.EnrollmentRepository;
 import com.urielhernandez.asistenciaqr.repository.GroupRepository;
 import com.urielhernandez.asistenciaqr.repository.StudentRepository;
+import com.urielhernandez.asistenciaqr.util.AttendanceCalculator;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneOffset;
@@ -51,6 +55,23 @@ class StudentServiceImplTest {
     Enrollment e = service.add("T1", "G1", "abc123", "  Ana López ", " ");
     assertThat(e).isEqualTo(new Enrollment("G1", "ABC123", "Ana López", null, NOW));
     verify(enrollments).enroll(new Student("ABC123", "Ana López", null, false), e);
+  }
+
+  @Test
+  void enrollmentTimeIsTruncatedSoSessionStartedInSameSecondApplies() {
+    StudentServiceImpl subMillis =
+        new StudentServiceImpl(
+            groups, students, enrollments, Clock.fixed(NOW.plusMillis(789), ZoneOffset.UTC));
+
+    Enrollment e = subMillis.add("T1", "G1", "ABC123", "Ana López", null);
+
+    assertThat(e.enrolledAt()).isEqualTo(NOW);
+    ClassSession session = new ClassSession("S1", "G1", "Grupo A", NOW, 5, 3, NOW, 0);
+    assertThat(
+            AttendanceCalculator.deriveSessionAttendance(
+                List.of(e), session, List.of(), NOW.plusSeconds(600)))
+        .extracting(SessionAttendanceEntry::status)
+        .containsExactly(AttendanceStatus.ABSENT);
   }
 
   @Test

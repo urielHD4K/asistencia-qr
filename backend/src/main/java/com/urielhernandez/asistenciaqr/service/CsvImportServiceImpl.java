@@ -19,6 +19,7 @@ import java.io.UncheckedIOException;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.OptionalLong;
 import java.util.Set;
@@ -122,7 +123,8 @@ public class CsvImportServiceImpl implements CsvImportService {
     if (rows.isEmpty()) {
       return;
     }
-    Instant now = clock.instant();
+    // Mismo truncado que ClassSession.startedAt, para que enrolledAt <= startedAt sea exacto.
+    Instant now = clock.instant().truncatedTo(ChronoUnit.SECONDS);
     List<Student> students =
         rows.stream().map(r -> new Student(r.matricula(), r.name(), r.email(), false)).toList();
     List<Enrollment> news =

@@ -95,6 +95,15 @@ class CsvImportServiceImplTest {
 
   @Test
   void processEnrollsAcceptedAndReportsRejected() {
+    // Reloj con milisegundos: enrolledAt debe truncarse a segundos (igual que startedAt).
+    service =
+        new CsvImportServiceImpl(
+            groups,
+            enrollments,
+            uploads,
+            files,
+            ids,
+            Clock.fixed(NOW.plusMillis(450), ZoneOffset.UTC));
     when(enrollments.findByGroup(GID))
         .thenReturn(List.of(new Enrollment(GID, "A0001", "Ya", null, NOW)));
     givenFile(

@@ -9,6 +9,7 @@ import com.urielhernandez.asistenciaqr.repository.StudentRepository;
 import com.urielhernandez.asistenciaqr.util.InputValidators;
 import java.text.Collator;
 import java.time.Clock;
+import java.time.temporal.ChronoUnit;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
@@ -71,7 +72,9 @@ public class StudentServiceImpl implements StudentService {
     String id = InputValidators.normalizeMatricula(matricula);
     String cleanName = name.trim();
     String cleanEmail = email == null || email.isBlank() ? null : email.trim();
-    Enrollment enrollment = new Enrollment(groupId, id, cleanName, cleanEmail, clock.instant());
+    Enrollment enrollment =
+        new Enrollment(
+            groupId, id, cleanName, cleanEmail, clock.instant().truncatedTo(ChronoUnit.SECONDS));
     enrollments.enroll(new Student(id, cleanName, cleanEmail, false), enrollment);
     return enrollment;
   }
