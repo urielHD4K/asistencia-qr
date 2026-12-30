@@ -2,6 +2,7 @@ package com.urielhernandez.asistenciaqr.controller;
 
 import com.urielhernandez.asistenciaqr.dto.CorrectAttendanceRequest;
 import com.urielhernandez.asistenciaqr.dto.SessionAttendanceResponse;
+import com.urielhernandez.asistenciaqr.dto.validation.Matricula;
 import com.urielhernandez.asistenciaqr.mapper.AttendanceMapper;
 import com.urielhernandez.asistenciaqr.service.AttendanceService;
 import jakarta.validation.Valid;
@@ -67,7 +68,7 @@ public class AttendanceController {
       @CurrentTeacher String teacherId,
       @PathVariable @Pattern(regexp = GroupController.ULID, message = ULID_MESSAGE) String gid,
       @PathVariable @Pattern(regexp = GroupController.ULID, message = ULID_MESSAGE) String sid,
-      @PathVariable String matricula,
+      @PathVariable @Matricula String matricula,
       @Valid @RequestBody CorrectAttendanceRequest request) {
     return AttendanceMapper.toEntry(
         attendanceService.correct(teacherId, gid, sid, matricula, request.toStatus()), null);

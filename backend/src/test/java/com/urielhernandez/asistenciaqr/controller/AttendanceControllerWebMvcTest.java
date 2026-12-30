@@ -143,6 +143,18 @@ class AttendanceControllerWebMvcTest {
   }
 
   @Test
+  void correctWithInvalidMatriculaReturns400() throws Exception {
+    mvc.perform(
+            put(BASE + "/a-b")
+                .header(USER, TEACHER)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"status\":\"PRESENTE\"}"))
+        .andExpect(status().isBadRequest())
+        .andExpect(jsonPath("$.code").value("VALIDATION_ERROR"));
+    verifyNoInteractions(attendanceService);
+  }
+
+  @Test
   void correctWithBadSessionIdReturns400() throws Exception {
     mvc.perform(
             put("/api/v1/groups/" + GID + "/sessions/bad/attendance/A1234")

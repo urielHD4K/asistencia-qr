@@ -516,12 +516,7 @@ paths:
     parameters:
       - $ref: '#/components/parameters/GroupId'
       - $ref: '#/components/parameters/SessionId'
-      - name: matricula
-        in: path
-        required: true
-        description: Matrícula del alumno (el controlador no valida su formato).
-        schema:
-          type: string
+      - $ref: '#/components/parameters/Matricula'
     put:
       tags: [Asistencia]
       operationId: correctAttendance
