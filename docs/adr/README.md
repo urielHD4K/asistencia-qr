@@ -14,3 +14,4 @@ Formato basado en Michael Nygard: contexto, decisión, consecuencias y alternati
 | [0008](0008-synchronous-reports.md) | Reportes síncronos con OpenPDF y Apache POI | Aceptado |
 | [0009](0009-local-development-stack.md) | Desarrollo local con DynamoDB Local y S3Mock | Aceptado |
 | [0010](0010-one-student-per-device-per-session.md) | Una matrícula por dispositivo y sesión | Aceptado |
+| [0011](0011-rate-limit-per-device-with-ip-ceiling.md) | Límite de intentos por dispositivo con techo por IP | Aceptado |

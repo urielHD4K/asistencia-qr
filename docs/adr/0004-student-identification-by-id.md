@@ -15,7 +15,7 @@ El alumno no tiene cuenta. En la Página_Registro escribe su matrícula; la API 
 
 - Registro en segundos y sin costo por usuario activo en Cognito.
 - Un alumno presente podría intentar registrar a un compañero ausente. Se mitiga con el QR rotativo (ADR 0003), el candado de una matrícula por dispositivo y sesión (ADR 0010) y la corrección manual del profesor.
-- El endpoint público necesita protección propia: rate limit por IP y throttling de API Gateway.
+- El endpoint público necesita protección propia: rate limit por dispositivo con un techo por IP (ADR 0011) y throttling de API Gateway.
 
 ## Alternativas
 

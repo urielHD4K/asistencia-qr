@@ -651,7 +651,7 @@ paths:
       summary: Registrar asistencia del alumno
       description: |
         Registra la asistencia con el Token_QR vigente. Cada Id_Dispositivo puede registrar
-        una sola matrícula por sesión. Límite de 10 intentos por minuto por IP.
+        una sola matrícula por sesión. Límite de 10 intentos por minuto por Id_Dispositivo y de 300 por minuto por IP.
       security: []
       requestBody:
         required: true
@@ -1174,7 +1174,7 @@ components:
             vencido:
               $ref: '#/components/examples/QrExpiredError'
     RateLimited:
-      description: Más de 10 intentos por minuto desde la misma IP.
+      description: Más de 10 intentos por minuto desde el mismo Id_Dispositivo o más de 300 desde la misma IP.
       content:
         application/json:
           schema:

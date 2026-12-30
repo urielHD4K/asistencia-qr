@@ -94,7 +94,7 @@ sequenceDiagram
     Al->>API: GET /public/sessions?token=...
     API-->>Al: nombre del grupo
     Al->>API: POST /public/attendance {token, matricula, deviceId}
-    API->>API: verifica firma, expiración y rate limit
+    API->>API: verifica rate limit (dispositivo e IP), firma y expiración
     API->>DB: GetItem SESSION y ENROLLMENT
     API->>DB: TransactWrite ATTENDANCE + DEVICE con attribute_not_exists
     alt dispositivo ya usado con otra matrícula
@@ -249,7 +249,7 @@ Cliente HTTP único (`apiClient.ts`) que adjunta el JWT y traduce `ApiError` a m
 | DeviceLock | `SESSION#{sid}` | `DEVICE#{sha256(deviceId)}` | | | matricula, expiresAt (fin de sesión + 1 día) |
 | OpenSessionLock | `GROUP#{gid}` | `OPEN_SESSION` | | | sid, startedAt, endsAt |
 | AttendanceRecord | `SESSION#{sid}` | `STUDENT#{matricula}` | `STUDENT#{matricula}` / `ATT#{sid}` | `GROUP#{gid}` / `{startedAt}#{sid}#{matricula}` | status, recordedAt, manual, updatedAt |
-| RateLimit | `RATE#{sha256(ip)}` | `{epochMinute}` | | | count, expiresAt (+2 min) |
+| RateLimit | `RATE#IP#{sha256(ip)}` o `RATE#DEV#{sha256(deviceId)}` | `{epochMinute}` | | | count, expiresAt (+2 min) |
 | CsvUpload | `GROUP#{gid}` | `UPLOAD#{uploadId}` | | | s3Key, expiresAt (+1 h) |
 
 `AttendanceCalculator` solo cuenta para cada alumno las sesiones iniciadas después de su `enrolledAt`, para que una inscripción tardía no genere ausencias retroactivas (ADR 0006). En las propiedades 11 y 12, "sesiones cerradas" significa las sesiones cerradas aplicables al alumno.
@@ -272,7 +272,7 @@ Cliente HTTP único (`apiClient.ts`) que adjunta el JWT y traduce `ApiError` a m
 | AP10 | Asistentes de una sesión | Query `PK=SESSION#sid, begins_with(SK,"STUDENT#")`, `Select=COUNT` para el contador en vivo | 5.6, 7.1 |
 | AP11 | Asistencia de un grupo por rango | Query GSI2 `GSI2PK=GROUP#gid, GSI2SK BETWEEN from AND to~` | 8, 9 |
 | AP12 | Registros y grupos de un alumno | Query GSI1 `GSI1PK=STUDENT#matricula` | 11.2 |
-| AP13 | Rate limit | UpdateItem `ADD count :1` con `ReturnValues=UPDATED_NEW` | 6.9 |
+| AP13 | Rate limit | UpdateItem `ADD count :1` con `ReturnValues=UPDATED_NEW`, primero sobre `RATE#DEV#…` (límite 10) y, si pasa, sobre `RATE#IP#…` (límite 300); límites en `app.rate-limit.per-device-per-minute` y `app.rate-limit.per-ip-per-minute` (ADR 0011) | 6.9 |
 | AP14 | Eliminar grupo | Query de cada prefijo + BatchWrite Delete | 2.4 |
 
 ### Por qué single-table
@@ -321,7 +321,7 @@ Códigos: `VALIDATION_ERROR`, `UNAUTHORIZED`, `NOT_FOUND`, `CONFLICT`, `DEVICE_A
 | Id_Dispositivo ya registró otra matrícula en la sesión | `DeviceAlreadyUsedException` | 409 | DEVICE_ALREADY_USED |
 | Firma inválida, token vencido o sesión cerrada | `QrTokenExpiredException` | 410 | QR_EXPIRED |
 | Encabezado incorrecto o más de 500 filas | `InvalidCsvException` | 400 | INVALID_CSV |
-| Más de 10 intentos por minuto | `RateLimitExceededException` | 429 | RATE_LIMITED |
+| Más de 10 intentos por minuto del mismo Id_Dispositivo o más de 300 de la misma IP | `RateLimitExceededException` | 429 | RATE_LIMITED |
 | Cualquier otra | `Exception` | 500 | INTERNAL_ERROR |
 
 - Los repositorios traducen las excepciones del SDK a excepciones de dominio; los services nunca ven clases del SDK.
@@ -420,9 +420,9 @@ Cada clase de propiedad se anota con `@Property(tries = 100)` como mínimo y una
 
 **Validates: Requirements 6.7**
 
-### Property 10: Límite de intentos por IP
+### Property 10: Límite de intentos por dispositivo e IP
 
-*Para toda* secuencia de intentos de una misma IP dentro de un mismo minuto, se permiten exactamente los primeros `min(n, 10)` y los demás terminan en `RateLimitExceededException`; los intentos en el minuto siguiente vuelven a permitirse.
+*Para toda* secuencia de n intentos dentro de un mismo minuto, si todos usan el mismo Id_Dispositivo se permiten exactamente los primeros `min(n, 10)`, y si usan la misma IP con dispositivos distintos se permiten exactamente los primeros `min(n, 300)`; los demás terminan en `RateLimitExceededException` y los intentos en el minuto siguiente vuelven a permitirse.
 
 **Validates: Requirements 6.9**
 

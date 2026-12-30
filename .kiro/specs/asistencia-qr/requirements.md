@@ -124,7 +124,7 @@ Decisiones tomadas en la fase de aclaración:
 6. IF la matrícula no está inscrita en el Grupo de la Sesión_Clase, THEN THE API SHALL rechazar el registro y responder 404 con un Error_Estándar.
 7. IF la matrícula ya tiene un Registro_Asistencia en la Sesión_Clase, THEN THE API SHALL conservar el registro original y responder 409 con un Error_Estándar.
 8. WHEN dos peticiones concurrentes registran la misma matrícula en la misma Sesión_Clase, THE API SHALL guardar exactamente un Registro_Asistencia mediante una escritura condicional.
-9. IF una misma dirección IP envía más de 10 intentos de registro por minuto, THEN THE API SHALL responder 429 con un Error_Estándar.
+9. IF un mismo Id_Dispositivo envía más de 10 intentos de registro por minuto, o una misma dirección IP más de 300, THEN THE API SHALL responder 429 con un Error_Estándar.
 10. WHEN un Alumno abre la Página_Registro en un navegador sin Id_Dispositivo, THE Frontend SHALL generar un Id_Dispositivo y guardarlo en `localStorage`.
 11. WHEN un Alumno envía su matrícula, THE Frontend SHALL incluir el Id_Dispositivo en la petición de registro.
 12. IF una petición de registro no incluye un Id_Dispositivo con formato UUID v4, THEN THE API SHALL responder 400 con un Error_Estándar.
