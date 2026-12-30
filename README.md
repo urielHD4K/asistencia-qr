@@ -1,3 +1,4 @@
+[![backend](https://github.com/urielHD4K/asistencia-qr/actions/workflows/backend.yml/badge.svg)](https://github.com/urielHD4K/asistencia-qr/actions/workflows/backend.yml) [![frontend](https://github.com/urielHD4K/asistencia-qr/actions/workflows/frontend.yml/badge.svg)](https://github.com/urielHD4K/asistencia-qr/actions/workflows/frontend.yml) [![security](https://github.com/urielHD4K/asistencia-qr/actions/workflows/security.yml/badge.svg)](https://github.com/urielHD4K/asistencia-qr/actions/workflows/security.yml)
 # asistencia-qr
 Sistema serverless de control de asistencia con códigos QR. Java 21, AWS Lambda, DynamoDB, Cognito y SAM.
 

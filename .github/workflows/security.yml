@@ -1,0 +1,123 @@
+# Security checks: secrets, vulnerable dependencies, IaC and API contract.
+#
+# Optional secret: NVD_API_KEY (https://nvd.nist.gov/developers/request-an-api-key).
+# Without it Dependency-Check still works but the first NVD download is much slower
+# and may be rate limited. The NVD database is cached between runs.
+#
+# Gitleaks runs through the CLI binary instead of gitleaks/gitleaks-action, because
+# the action requires a paid license for repositories owned by organizations.
+#
+# cfn-nag understands AWS::Serverless::* resources through cfn-model, so it scans the
+# SAM template directly. `sam validate --lint` additionally runs cfn-lint on the
+# transformed template.
+name: security
+
+on:
+  push:
+  pull_request:
+  schedule:
+    - cron: "0 6 * * 1" # Mondays 06:00 UTC
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  GITLEAKS_VERSION: "8.21.2"
+  DEPENDENCY_CHECK_VERSION: "12.1.0"
+
+jobs:
+  gitleaks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Install gitleaks
+        run: |
+          curl -sSfL "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz" \
+            | tar -xz -C /usr/local/bin gitleaks
+      - name: Scan git history
+        run: gitleaks git --redact --verbose .
+
+  dependency-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+          cache-dependency-path: backend/pom.xml
+      - name: Cache NVD database
+        uses: actions/cache@v4
+        with:
+          path: ~/.m2/repository/org/owasp/dependency-check-data
+          key: nvd-${{ env.DEPENDENCY_CHECK_VERSION }}-${{ github.run_id }}
+          restore-keys: nvd-${{ env.DEPENDENCY_CHECK_VERSION }}-
+      - name: OWASP Dependency-Check
+        env:
+          NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
+        run: |
+          mvn -B "org.owasp:dependency-check-maven:${DEPENDENCY_CHECK_VERSION}:check" \
+            -DfailBuildOnCVSS=7 \
+            -Dformats=HTML,JSON \
+            ${NVD_API_KEY:+-DnvdApiKey="$NVD_API_KEY"}
+      - name: Upload report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dependency-check-report
+          path: backend/target/dependency-check-report.*
+          if-no-files-found: warn
+
+  npm-audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: npm audit --audit-level=high
+
+  iac:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: aws-actions/setup-sam@v2
+        with:
+          use-installer: true
+      - name: sam validate --lint
+        # No AWS credentials: --lint validates locally.
+        run: sam validate --lint --template-file infra/template.yaml --region us-east-1
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.3"
+      - name: cfn-nag
+        run: |
+          gem install cfn-nag --no-document
+          cfn_nag_scan --input-path infra/template.yaml
+
+  openapi-lint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: npx --yes @redocly/cli lint docs/api/openapi.yaml
