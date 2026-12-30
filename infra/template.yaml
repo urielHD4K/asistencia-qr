@@ -383,6 +383,18 @@ Resources:
             Method: ANY
             Auth:
               Authorizer: NONE
+        # The ANY route above also matches OPTIONS, so preflights hit the JWT
+        # authorizer and get 401 (browsers send no token in preflight). An
+        # explicit unauthenticated OPTIONS route lets API Gateway answer the
+        # preflight from CorsConfiguration.
+        ApiV1Preflight:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref HttpApi
+            Path: /api/v1/{proxy+}
+            Method: OPTIONS
+            Auth:
+              Authorizer: NONE
 
   # -------------------------------------------------------------------------
   # Backend: HTTP API, JWT authorizer, throttling 20 rps / burst 50, CORS (task 18.4)
