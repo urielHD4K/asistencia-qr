@@ -1,0 +1,9 @@
+# Gitleaks config: default rules plus a narrow allowlist for documented fake values.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Ejemplos ficticios del contrato OpenAPI"
+# El token de ejemplo de docs/api/openapi.yaml es base64url de {"v":1,"sid":"01JH9A0B1C2D3E4F5G6H7J8K9M"}
+# con la firma literal "signature" (c2lnbmF0dXJl). No es un Token_QR válido ni una clave.
+regexes = ['''eyJ2IjoxLCJzaWQiOiIwMUpIOUEwQjFDMkQzRTRGNUc2SDdKOEs5TSJ9\.c2lnbmF0dXJl''']
