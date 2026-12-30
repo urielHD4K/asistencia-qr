@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Despliega Asistencia QR en AWS (backend con SAM + frontend en S3/CloudFront).
-# Uso: scripts/deploy.sh [dev|prod] [--alert-email correo] [--skip-build] [--dry-run] [--wait]
+# Uso: scripts/deploy.sh [dev|prod] [--alert-email correo] [--skip-build] [--dry-run] [--wait] [--yes]
 #      (también acepta ALERT_EMAIL como variable de entorno)
 set -euo pipefail
 
@@ -9,6 +9,9 @@ ALERT_EMAIL="${ALERT_EMAIL:-}"
 SKIP_BUILD=0
 DRY_RUN=0
 WAIT=0
+# --yes o CI=true: sin preguntas (para GitHub Actions; la aprobación de prod la exige el Environment).
+ASSUME_YES=0
+[[ "${CI:-}" == "true" ]] && ASSUME_YES=1
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
@@ -17,6 +20,7 @@ while [[ $# -gt 0 ]]; do
     --skip-build) SKIP_BUILD=1 ;;
     --dry-run) DRY_RUN=1 ;;
     --wait) WAIT=1 ;;
+    --yes) ASSUME_YES=1 ;;
     -h|--help) sed -n '2,4p' "$0"; exit 0 ;;
     *) echo "Argumento no reconocido: $1" >&2; exit 2 ;;
   esac
@@ -65,7 +69,7 @@ if [[ $DRY_RUN -eq 1 ]]; then
 else
   read -r ACCOUNT ARN < <(aws sts get-caller-identity --query '[Account,Arn]' --output text)
   info "Cuenta: $ACCOUNT | Usuario/rol: $ARN | Región: $REGION"
-  if [[ "$ENVIRONMENT" == "prod" ]]; then
+  if [[ "$ENVIRONMENT" == "prod" && $ASSUME_YES -eq 0 ]]; then
     read -r -p "Vas a desplegar PRODUCCIÓN en la cuenta $ACCOUNT. Escribe 'si' para continuar: " ANSWER
     [[ "$ANSWER" == "si" ]] || { echo "Despliegue cancelado por el usuario." >&2; exit 1; }
   fi
@@ -122,7 +126,10 @@ done < <(node -e '
   }' "$PARAMS_FILE")
 if [[ -n "$ALERT_EMAIL" ]]; then OVERRIDES+=("AlertEmail=$ALERT_EMAIL")
 else info "Sin AlertEmail: se conserva el valor anterior del stack."; fi
-run "$INFRA_DIR" sam deploy --config-env "$ENVIRONMENT" --parameter-overrides "${OVERRIDES[@]}"
+DEPLOY_FLAGS=()
+# samconfig de prod tiene confirm_changeset=true; en modo --yes no hay quien confirme.
+[[ $ASSUME_YES -eq 1 ]] && DEPLOY_FLAGS+=(--no-confirm-changeset)
+run "$INFRA_DIR" sam deploy --config-env "$ENVIRONMENT" "${DEPLOY_FLAGS[@]}" --parameter-overrides "${OVERRIDES[@]}"
 
 # 5. Outputs
 step "5/7 Leyendo las salidas del stack"

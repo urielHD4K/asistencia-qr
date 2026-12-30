@@ -1,0 +1,58 @@
+# Despliegue manual a AWS (dev o prod) con credenciales temporales vía OIDC.
+# El rol lo crea infra/github-oidc.yaml; ver infra/README.md "Despliegue desde GitHub".
+# prod exige aprobación a través del Environment "prod" de GitHub.
+name: deploy
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: Ambiente a desplegar
+        required: true
+        type: choice
+        options:
+          - dev
+          - prod
+        default: dev
+permissions:
+  id-token: write
+  contents: read
+concurrency:
+  group: deploy-${{ inputs.environment }}
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    environment: ${{ inputs.environment }}
+    env:
+      AWS_REGION: us-east-1
+      CI: "true"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: us-east-1
+          role-session-name: asistenciaqr-deploy-${{ inputs.environment }}-${{ github.run_id }}
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+          cache-dependency-path: backend/pom.xml
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - uses: aws-actions/setup-sam@v2
+        with:
+          use-installer: true
+      - name: Deploy
+        env:
+          ALERT_EMAIL: ${{ vars.ALERT_EMAIL }}
+          DEPLOY_ENV: ${{ inputs.environment }}
+        run: bash scripts/deploy.sh "$DEPLOY_ENV" --yes
+      - name: Smoke test
+        if: inputs.environment == 'dev'
+        run: bash scripts/smoke-test.sh dev

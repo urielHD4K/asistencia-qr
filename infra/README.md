@@ -66,3 +66,42 @@ En bash: `scripts/destroy.sh [dev|prod] [--force] [--dry-run] [--include-retaine
 Pasos: lee los outputs del stack, vacía los buckets (incluidas versiones), ejecuta `aws cloudformation delete-stack` + `wait`, borra el parámetro SSM `/asistenciaqr/<env>/qr-signing-key` y los LogGroups que queden, y verifica con `describe-stacks` y `resourcegroupstaggingapi get-resources` que no quede nada. El Budget forma parte del stack y se borra con él; al terminar se detienen los costos. Si el stack ya no existe, el script limpia SSM y logs y termina bien.
 
 En **prod** la tabla, el bucket web y el User Pool (con DeletionProtection) tienen `DeletionPolicy: Retain` y se conservan. Sin `-IncludeRetained` el script imprime los comandos para borrarlos a mano. Con `-IncludeRetained` desactiva la protección del User Pool y lo borra, borra la tabla y vacía y borra el bucket web. Esto elimina todos los datos y cuentas.
+## Despliegue desde GitHub
+
+El workflow `.github/workflows/deploy.yml` despliega desde GitHub sin guardar claves de AWS: GitHub pide credenciales temporales a AWS (OIDC) asumiendo el rol `asistenciaqr-github-deploy`. Solo se ejecuta a mano (pestaña **Actions** → **deploy** → **Run workflow**, eliges `dev` o `prod`).
+
+### 1. Ver si ya existe el proveedor OIDC de GitHub en tu cuenta
+
+Solo puede haber uno por cuenta:
+```bash
+aws iam list-open-id-connect-providers --profile asistenciaqr
+```
+Si aparece un ARN que termina en `oidc-provider/token.actions.githubusercontent.com`, ya existe: cópialo para el paso 2.
+
+### 2. Crear el rol (una sola vez)
+
+Si **no** existe el proveedor:
+```bash
+aws cloudformation deploy --template-file infra/github-oidc.yaml --stack-name asistenciaqr-github-oidc --capabilities CAPABILITY_NAMED_IAM --profile asistenciaqr
+```
+Si **ya** existe, añade al final:
+```bash
+--parameter-overrides ExistingOidcProviderArn=arn:aws:iam::<cuenta>:oidc-provider/token.actions.githubusercontent.com
+```
+Luego obtén el ARN del rol:
+```bash
+aws cloudformation describe-stacks --stack-name asistenciaqr-github-oidc --query "Stacks[0].Outputs" --profile asistenciaqr
+```
+El rol solo lo pueden usar jobs de `urielHD4K/asistencia-qr` que corran en los Environments `dev` o `prod`. Sus permisos se limitan a recursos con nombre `asistenciaqr-*` (más el bucket de artefactos de SAM); en `infra/github-oidc.yaml` se explica qué acciones no admiten restricción por recurso.
+
+### 3. Configurar GitHub
+
+1. **Settings → Environments → New environment**: crea `dev` y `prod`.
+2. En `prod` activa **Required reviewers** y agrégate: cada despliegue a prod esperará tu aprobación.
+3. **Settings → Secrets and variables → Actions → pestaña Variables** (no son secretos), crea:
+   - `AWS_DEPLOY_ROLE_ARN`: el `DeployRoleArn` del paso 2.
+   - `ALERT_EMAIL`: correo para las alertas de costo y errores.
+
+### Qué hace el workflow
+
+Compila con Java 21/Maven y Node 22, instala SAM y ejecuta `scripts/deploy.sh <env> --yes` (sin preguntas; en CI también basta `CI=true`). En `dev` corre después `scripts/smoke-test.sh`. Dos despliegues al mismo ambiente nunca se cancelan entre sí: el segundo espera.
