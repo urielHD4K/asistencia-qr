@@ -690,7 +690,7 @@ Outputs:
     Value: !Ref ApiFunction
   FunctionAliasArn:
     Description: ARN of the "live" alias (SnapStart published version).
-    Value: !Ref ApiFunctionAliasLive
+    Value: !Ref ApiFunctionAliaslive
   FrontendBucketName:
     Description: Private bucket with the built SPA (dist/).
     Value: !Ref WebBucket
