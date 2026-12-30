@@ -86,9 +86,21 @@ class StudentControllerWebMvcTest {
             post(BASE)
                 .header(USER, TEACHER)
                 .contentType(MediaType.APPLICATION_JSON)
-                .content("{\"matricula\":\"A1234\",\"name\":\"Ana\"}"))
+                .content("{\"matricula\":\"A1234\",\"name\":\"Ana\",\"email\":\"ana@x.mx\"}"))
         .andExpect(status().isConflict())
         .andExpect(jsonPath("$.code").value("CONFLICT"));
+  }
+
+  @Test
+  void addWithoutEmailReturns400() throws Exception {
+    mvc.perform(
+            post(BASE)
+                .header(USER, TEACHER)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"matricula\":\"A1234\",\"name\":\"Ana\"}"))
+        .andExpect(status().isBadRequest())
+        .andExpect(jsonPath("$.fieldErrors[0].field").value("email"));
+    verifyNoInteractions(studentService);
   }
 
   @Test

@@ -4,6 +4,7 @@ import com.urielhernandez.asistenciaqr.dto.validation.Matricula;
 import com.urielhernandez.asistenciaqr.dto.validation.StudentName;
 import com.urielhernandez.asistenciaqr.util.InputValidators;
 import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
@@ -12,9 +13,9 @@ import jakarta.validation.constraints.Size;
  *
  * @param matricula de 4 a 20 caracteres alfanuméricos
  * @param name nombre completo, de 2 a 120 caracteres tras trim
- * @param email correo opcional de hasta 254 caracteres
+ * @param email correo obligatorio con formato válido y hasta 254 caracteres
  */
 public record AddStudentRequest(
     @NotNull @Matricula String matricula,
     @NotNull @StudentName String name,
-    @Email @Size(max = InputValidators.EMAIL_MAX_LENGTH) String email) {}
+    @NotBlank @Email @Size(max = InputValidators.EMAIL_MAX_LENGTH) String email) {}
