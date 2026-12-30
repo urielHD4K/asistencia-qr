@@ -58,9 +58,6 @@ public class PublicAttendanceController {
       @Valid @RequestBody RegisterAttendanceRequest request, @ClientIp String clientIp) {
     return AttendanceMapper.toRegistered(
         attendanceService.register(
-            request.token(),
-            request.matricula(),
-            UUID.fromString(request.deviceId()),
-            clientIp));
+            request.token(), request.matricula(), UUID.fromString(request.deviceId()), clientIp));
   }
 }

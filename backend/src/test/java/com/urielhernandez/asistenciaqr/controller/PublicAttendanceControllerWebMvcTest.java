@@ -57,7 +57,10 @@ class PublicAttendanceControllerWebMvcTest {
   }
 
   private static String body(String matricula, String device) {
-    return "{\"token\":\"abc.def\",\"matricula\":\"" + matricula + "\",\"deviceId\":\"" + device
+    return "{\"token\":\"abc.def\",\"matricula\":\""
+        + matricula
+        + "\",\"deviceId\":\""
+        + device
         + "\"}";
   }
 
@@ -83,8 +86,7 @@ class PublicAttendanceControllerWebMvcTest {
   void registerReturns201WithSpanishLabelAndRemoteIp() throws Exception {
     AttendanceRecord rec =
         new AttendanceRecord("s", "g", "A1234", AT, AttendanceStatus.LATE, AT, false, null);
-    when(attendanceService.register(
-            "abc.def", "a1234", UUID.fromString(DEVICE), "203.0.113.7"))
+    when(attendanceService.register("abc.def", "a1234", UUID.fromString(DEVICE), "203.0.113.7"))
         .thenReturn(new RegistrationResult(rec, "Ana"));
     mvc.perform(register(body("a1234", DEVICE)))
         .andExpect(status().isCreated())
@@ -116,7 +118,10 @@ class PublicAttendanceControllerWebMvcTest {
     String token = "a".repeat(513);
     mvc.perform(
             register(
-                "{\"token\":\"" + token + "\",\"matricula\":\"A1234\",\"deviceId\":\"" + DEVICE
+                "{\"token\":\""
+                    + token
+                    + "\",\"matricula\":\"A1234\",\"deviceId\":\""
+                    + DEVICE
                     + "\"}"))
         .andExpect(status().isBadRequest());
     verifyNoInteractions(attendanceService);

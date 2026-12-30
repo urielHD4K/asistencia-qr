@@ -65,10 +65,10 @@ class AttendanceControllerWebMvcTest {
             new SessionAttendance(
                 closed,
                 List.of(
-                    new SessionAttendanceEntry("A1234", "Ana", AttendanceStatus.PRESENT, START,
-                        false),
-                    new SessionAttendanceEntry("B5678", "Beto", AttendanceStatus.ABSENT, null,
-                        false)),
+                    new SessionAttendanceEntry(
+                        "A1234", "Ana", AttendanceStatus.PRESENT, START, false),
+                    new SessionAttendanceEntry(
+                        "B5678", "Beto", AttendanceStatus.ABSENT, null, false)),
                 2));
     mvc.perform(get(BASE).header(USER, TEACHER))
         .andExpect(status().isOk())
