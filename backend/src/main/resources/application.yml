@@ -3,17 +3,20 @@ spring:
     name: asistenciaqr
   main:
     banner-mode: "off"
-
 server:
   servlet:
     context-path: /
-
 app:
   aws:
     region: ${AWS_REGION:us-east-1}
     dynamodb:
-      endpoint: ${DYNAMODB_ENDPOINT:}
+      endpoint: ${APP_DYNAMODB_ENDPOINT:}
+      table: ${APP_DYNAMODB_TABLE:}
     s3:
-      endpoint: ${S3_ENDPOINT:}
+      endpoint: ${APP_S3_ENDPOINT:}
+      bucket: ${APP_S3_BUCKET:}
+  qr:
+    # Vacío en AWS: la clave se lee de SSM Parameter Store.
+    signing-key: ${APP_QR_SIGNING_KEY:}
   cors:
-    allowed-origins: ${CORS_ALLOWED_ORIGINS:}
+    allowed-origins: ${APP_CORS_ALLOWED_ORIGINS:}

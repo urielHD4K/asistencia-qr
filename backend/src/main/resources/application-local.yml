@@ -1,8 +1,10 @@
 app:
   aws:
     dynamodb:
-      endpoint: ${DYNAMODB_ENDPOINT:http://localhost:8000}
+      endpoint: ${APP_DYNAMODB_ENDPOINT:http://localhost:8000}
+      table: ${APP_DYNAMODB_TABLE:asistenciaqr-local}
     s3:
-      endpoint: ${S3_ENDPOINT:http://localhost:9090}
+      endpoint: ${APP_S3_ENDPOINT:http://localhost:9090}
+      bucket: ${APP_S3_BUCKET:asistenciaqr-local-files}
   cors:
-    allowed-origins: http://localhost:5173
+    allowed-origins: ${APP_CORS_ALLOWED_ORIGINS:http://localhost:5173}

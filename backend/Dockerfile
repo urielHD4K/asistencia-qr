@@ -2,14 +2,15 @@
 FROM maven:3.9-eclipse-temurin-21 AS build
 WORKDIR /app
 COPY pom.xml .
-RUN mvn -B -q dependency:go-offline
+RUN mvn -B -q -Plocal dependency:go-offline
 COPY src ./src
-RUN mvn -B -q package -DskipTests
-
+# El perfil Maven "local" agrega Tomcat y genera el jar ejecutable con clasificador "exec".
+RUN mvn -B -q -Plocal package -DskipTests \
+    && cp target/asistenciaqr-backend-*-exec.jar /app/app.jar
 FROM eclipse-temurin:21-jre
 WORKDIR /app
 RUN useradd --system --uid 1001 app
-COPY --from=build /app/target/*.jar /app/app.jar
+COPY --from=build /app/app.jar /app/app.jar
 USER app
 EXPOSE 8080
 ENTRYPOINT ["java", "-jar", "/app/app.jar"]
