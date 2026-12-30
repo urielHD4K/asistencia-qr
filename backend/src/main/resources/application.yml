@@ -1,0 +1,9 @@
+spring:
+  application:
+    name: asistenciaqr
+  main:
+    banner-mode: "off"
+
+server:
+  servlet:
+    context-path: /
