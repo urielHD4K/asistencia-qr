@@ -1,7 +1,7 @@
 package com.urielhernandez.asistenciaqr.service;
 
-import com.urielhernandez.asistenciaqr.domain.AttendanceRecord;
 import com.urielhernandez.asistenciaqr.domain.AttendanceStatus;
+import com.urielhernandez.asistenciaqr.domain.SessionAttendanceEntry;
 import java.util.UUID;
 
 /** Registro de asistencia desde la Página_Registro pública. */
@@ -44,9 +44,9 @@ public interface AttendanceService {
    * @param sessionId id de la sesión
    * @param matricula matrícula del alumno (se normaliza a mayúsculas)
    * @param status estado nuevo
-   * @return el registro guardado con {@code manual=true}
+   * @return la fila guardada con {@code manual=true} y el nombre del alumno inscrito
    */
-  AttendanceRecord correct(
+  SessionAttendanceEntry correct(
       String teacherId,
       String groupId,
       String sessionId,

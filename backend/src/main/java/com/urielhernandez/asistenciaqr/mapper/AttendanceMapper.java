@@ -44,18 +44,12 @@ public final class AttendanceMapper {
   }
 
   /**
-   * Fila de un registro corregido.
+   * Fila de un alumno.
    *
-   * @param r registro
-   * @param name nombre del alumno, puede ser {@code null}
+   * @param e fila de dominio
    * @return la fila
    */
-  public static SessionAttendanceResponse.Entry toEntry(AttendanceRecord r, String name) {
-    return new SessionAttendanceResponse.Entry(
-        r.matricula(), name, label(r.status()), r.recordedAt(), r.manual());
-  }
-
-  private static SessionAttendanceResponse.Entry toEntry(SessionAttendanceEntry e) {
+  public static SessionAttendanceResponse.Entry toEntry(SessionAttendanceEntry e) {
     return new SessionAttendanceResponse.Entry(
         e.matricula(), e.name(), label(e.status()), e.recordedAt(), e.manual());
   }

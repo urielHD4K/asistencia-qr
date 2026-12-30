@@ -15,6 +15,7 @@ import com.urielhernandez.asistenciaqr.domain.AttendanceRecord;
 import com.urielhernandez.asistenciaqr.domain.AttendanceStatus;
 import com.urielhernandez.asistenciaqr.domain.ClassSession;
 import com.urielhernandez.asistenciaqr.domain.Enrollment;
+import com.urielhernandez.asistenciaqr.domain.SessionAttendanceEntry;
 import com.urielhernandez.asistenciaqr.exception.ConflictException;
 import com.urielhernandez.asistenciaqr.exception.DeviceAlreadyUsedException;
 import com.urielhernandez.asistenciaqr.exception.QrTokenExpiredException;
@@ -118,11 +119,12 @@ class AttendanceServiceImplTest {
     when(attendance.updateStatus(SID, GID, START, "A12345", AttendanceStatus.EXCUSED, now))
         .thenReturn(saved);
 
-    AttendanceRecord result =
+    SessionAttendanceEntry result =
         serviceAt(now).correct(TEACHER, GID, SID, "a12345", AttendanceStatus.EXCUSED);
 
-    assertThat(result).isEqualTo(saved);
-    assertThat(result.manual()).isTrue();
+    assertThat(result)
+        .isEqualTo(
+            new SessionAttendanceEntry("A12345", "Ana Pérez", AttendanceStatus.EXCUSED, now, true));
   }
 
   @Test

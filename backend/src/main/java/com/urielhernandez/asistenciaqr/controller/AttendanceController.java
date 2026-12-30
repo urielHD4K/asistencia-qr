@@ -61,7 +61,7 @@ public class AttendanceController {
    * @param sid ULID de la sesión
    * @param matricula matrícula del alumno
    * @param request estado nuevo
-   * @return la fila corregida
+   * @return la fila corregida, con el nombre del alumno
    */
   @PutMapping("/{matricula}")
   public SessionAttendanceResponse.Entry correct(
@@ -71,6 +71,6 @@ public class AttendanceController {
       @PathVariable @Matricula String matricula,
       @Valid @RequestBody CorrectAttendanceRequest request) {
     return AttendanceMapper.toEntry(
-        attendanceService.correct(teacherId, gid, sid, matricula, request.toStatus()), null);
+        attendanceService.correct(teacherId, gid, sid, matricula, request.toStatus()));
   }
 }

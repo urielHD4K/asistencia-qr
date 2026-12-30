@@ -11,7 +11,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import com.urielhernandez.asistenciaqr.config.ClockConfig;
 import com.urielhernandez.asistenciaqr.config.SecurityConfig;
-import com.urielhernandez.asistenciaqr.domain.AttendanceRecord;
 import com.urielhernandez.asistenciaqr.domain.AttendanceStatus;
 import com.urielhernandez.asistenciaqr.domain.ClassSession;
 import com.urielhernandez.asistenciaqr.domain.SessionAttendanceEntry;
@@ -53,8 +52,8 @@ class AttendanceControllerWebMvcTest {
         .content("{\"status\":\"" + status + "\"}");
   }
 
-  private static AttendanceRecord record(AttendanceStatus s) {
-    return new AttendanceRecord(SID, GID, "A1234", START, s, START, true, START);
+  private static SessionAttendanceEntry record(AttendanceStatus s) {
+    return new SessionAttendanceEntry("A1234", "Ana", s, START, true);
   }
 
   @Test
@@ -113,6 +112,7 @@ class AttendanceControllerWebMvcTest {
         .thenReturn(record(AttendanceStatus.EXCUSED));
     mvc.perform(correct("JUSTIFICADO"))
         .andExpect(status().isOk())
+        .andExpect(jsonPath("$.name").value("Ana"))
         .andExpect(jsonPath("$.status").value("JUSTIFICADO"))
         .andExpect(jsonPath("$.manual").value(true));
   }

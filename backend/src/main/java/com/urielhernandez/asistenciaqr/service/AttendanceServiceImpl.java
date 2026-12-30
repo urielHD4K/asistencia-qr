@@ -129,7 +129,7 @@ public class AttendanceServiceImpl implements AttendanceService {
   }
 
   @Override
-  public AttendanceRecord correct(
+  public SessionAttendanceEntry correct(
       String teacherId,
       String groupId,
       String sessionId,
@@ -140,11 +140,15 @@ public class AttendanceServiceImpl implements AttendanceService {
       throw new ResourceNotFoundException(STUDENT_NOT_FOUND);
     }
     String normalized = InputValidators.normalizeMatricula(matricula);
-    enrollments
-        .find(groupId, normalized)
-        .orElseThrow(() -> new ResourceNotFoundException(STUDENT_NOT_FOUND));
-    return attendance.updateStatus(
-        sessionId, groupId, session.startedAt(), normalized, status, clock.instant());
+    Enrollment enrollment =
+        enrollments
+            .find(groupId, normalized)
+            .orElseThrow(() -> new ResourceNotFoundException(STUDENT_NOT_FOUND));
+    AttendanceRecord saved =
+        attendance.updateStatus(
+            sessionId, groupId, session.startedAt(), normalized, status, clock.instant());
+    return new SessionAttendanceEntry(
+        saved.matricula(), enrollment.name(), saved.status(), saved.recordedAt(), saved.manual());
   }
 
   private ClassSession ownedSession(String teacherId, String groupId, String sessionId) {
