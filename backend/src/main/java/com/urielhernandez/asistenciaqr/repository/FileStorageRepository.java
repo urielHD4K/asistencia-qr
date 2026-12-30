@@ -87,6 +87,24 @@ public class FileStorageRepository {
   }
 
   /**
+   * Guarda un objeto con {@code Content-Disposition}, que S3 devuelve al descargarlo.
+   *
+   * @param key clave del objeto
+   * @param content contenido
+   * @param contentType tipo de contenido
+   * @param contentDisposition valor de la cabecera {@code Content-Disposition}
+   */
+  public void put(String key, byte[] content, String contentType, String contentDisposition) {
+    s3.putObject(
+        r ->
+            r.bucket(bucket)
+                .key(key)
+                .contentType(contentType)
+                .contentDisposition(contentDisposition),
+        RequestBody.fromBytes(content));
+  }
+
+  /**
    * Abre un objeto para lectura; el llamador debe cerrar el flujo.
    *
    * @param key clave del objeto
