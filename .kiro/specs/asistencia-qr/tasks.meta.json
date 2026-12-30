@@ -1,0 +1,977 @@
+{
+  "pbtResults": {
+    "3.2 Escribir prueba de propiedad de los validadores de entrada": {
+      "status": "passed",
+      "lastRunTimestamp": 1798604437160
+    },
+    "6.3 Escribir prueba de propiedad del orden de alumnos": {
+      "status": "passed",
+      "lastRunTimestamp": 1798605735082
+    },
+    "5.3 Escribir prueba de propiedad del aislamiento entre profesores": {
+      "status": "passed",
+      "lastRunTimestamp": 1798605845679
+    },
+    "10.3 Escribir prueba de propiedad del límite por IP": {
+      "status": "passed",
+      "lastRunTimestamp": 1798609510040
+    },
+    "10.8 Escribir prueba de propiedad de la derivación de ausencias": {
+      "status": "passed",
+      "lastRunTimestamp": 1798610213472
+    },
+    "11.2 Escribir prueba de propiedad del cálculo de porcentajes": {
+      "status": "passed",
+      "lastRunTimestamp": 1798610214676
+    },
+    "11.3 Escribir prueba de propiedad del filtro por fechas": {
+      "status": "passed",
+      "lastRunTimestamp": 1798610215228
+    },
+    "12.2 Escribir prueba de propiedad del round trip del XLSX": {
+      "status": "passed",
+      "lastRunTimestamp": 1798610555931
+    },
+    "10.5 Escribir prueba de propiedad del registro único por alumno": {
+      "status": "passed",
+      "lastRunTimestamp": 1798610916427
+    },
+    "10.6 Escribir prueba de propiedad de una matrícula por dispositivo": {
+      "status": "passed",
+      "lastRunTimestamp": 1798610917065
+    }
+  },
+  "executionHistory": {
+    "1.1 Crear el proyecto Maven del backend": [
+      {
+        "executionId": "aa8d992d-c8a4-4c8e-93a5-e33d70a98aca",
+        "chatSessionId": "sess_2f18ecc5-d285-4689-9d3e-3040cb5f6420",
+        "timestamp": 1798603230293
+      },
+      {
+        "executionId": "aa8d992d-c8a4-4c8e-93a5-e33d70a98aca",
+        "chatSessionId": "sess_2f18ecc5-d285-4689-9d3e-3040cb5f6420",
+        "timestamp": 1798603246875
+      },
+      {
+        "executionId": "aa8d992d-c8a4-4c8e-93a5-e33d70a98aca",
+        "chatSessionId": "sess_2f18ecc5-d285-4689-9d3e-3040cb5f6420",
+        "timestamp": 1798603426847
+      }
+    ],
+    "1.2 Crear `docker-compose.yml` para desarrollo local": [
+      {
+        "executionId": "aa8d992d-c8a4-4c8e-93a5-e33d70a98aca",
+        "chatSessionId": "sess_2f18ecc5-d285-4689-9d3e-3040cb5f6420",
+        "timestamp": 1798603231247
+      },
+      {
+        "executionId": "aa8d992d-c8a4-4c8e-93a5-e33d70a98aca",
+        "chatSessionId": "sess_2f18ecc5-d285-4689-9d3e-3040cb5f6420",
+        "timestamp": 1798603489262
+      },
+      {
+        "executionId": "aa8d992d-c8a4-4c8e-93a5-e33d70a98aca",
+        "chatSessionId": "sess_2f18ecc5-d285-4689-9d3e-3040cb5f6420",
+        "timestamp": 1798604102614
+      }
+    ],
+    "1.3 Implementar el paquete `config`": [
+      {
+        "executionId": "aa8d992d-c8a4-4c8e-93a5-e33d70a98aca",
+        "chatSessionId": "sess_2f18ecc5-d285-4689-9d3e-3040cb5f6420",
+        "timestamp": 1798603231315
+      },
+      {
+        "executionId": "aa8d992d-c8a4-4c8e-93a5-e33d70a98aca",
+        "chatSessionId": "sess_2f18ecc5-d285-4689-9d3e-3040cb5f6420",
+        "timestamp": 1798603482781
+      },
+      {
+        "executionId": "aa8d992d-c8a4-4c8e-93a5-e33d70a98aca",
+        "chatSessionId": "sess_2f18ecc5-d285-4689-9d3e-3040cb5f6420",
+        "timestamp": 1798604102706
+      }
+    ],
+    "1.4 Escribir pruebas de arquitectura con ArchUnit": [
+      {
+        "executionId": "aa8d992d-c8a4-4c8e-93a5-e33d70a98aca",
+        "chatSessionId": "sess_2f18ecc5-d285-4689-9d3e-3040cb5f6420",
+        "timestamp": 1798603231392
+      },
+      {
+        "executionId": "aa8d992d-c8a4-4c8e-93a5-e33d70a98aca",
+        "chatSessionId": "sess_2f18ecc5-d285-4689-9d3e-3040cb5f6420",
+        "timestamp": 1798604117190
+      },
+      {
+        "executionId": "aa8d992d-c8a4-4c8e-93a5-e33d70a98aca",
+        "chatSessionId": "sess_2f18ecc5-d285-4689-9d3e-3040cb5f6420",
+        "timestamp": 1798604318042
+      }
+    ],
+    "2.1 Crear `ApiError`, excepciones propias y `GlobalExceptionHandler`": [
+      {
+        "executionId": "aa8d992d-c8a4-4c8e-93a5-e33d70a98aca",
+        "chatSessionId": "sess_2f18ecc5-d285-4689-9d3e-3040cb5f6420",
+        "timestamp": 1798603231436
+      },
+      {
+        "executionId": "aa8d992d-c8a4-4c8e-93a5-e33d70a98aca",
+        "chatSessionId": "sess_2f18ecc5-d285-4689-9d3e-3040cb5f6420",
+        "timestamp": 1798604125041
+      },
+      {
+        "executionId": "aa8d992d-c8a4-4c8e-93a5-e33d70a98aca",
+        "chatSessionId": "sess_2f18ecc5-d285-4689-9d3e-3040cb5f6420",
+        "timestamp": 1798604318531
+      }
+    ],
+    "2.2 Escribir pruebas `@WebMvcTest` del manejador de errores": [
+      {
+        "executionId": "aa8d992d-c8a4-4c8e-93a5-e33d70a98aca",
+        "chatSessionId": "sess_2f18ecc5-d285-4689-9d3e-3040cb5f6420",
+        "timestamp": 1798603231480
+      },
+      {
+        "executionId": "aa8d992d-c8a4-4c8e-93a5-e33d70a98aca",
+        "chatSessionId": "sess_2f18ecc5-d285-4689-9d3e-3040cb5f6420",
+        "timestamp": 1798604331024
+      },
+      {
+        "executionId": "aa8d992d-c8a4-4c8e-93a5-e33d70a98aca",
+        "chatSessionId": "sess_2f18ecc5-d285-4689-9d3e-3040cb5f6420",
+        "timestamp": 1798604762699
+      }
+    ],
+    "3.1 Implementar `InputValidators` y anotaciones Jakarta personalizadas": [
+      {
+        "executionId": "aa8d992d-c8a4-4c8e-93a5-e33d70a98aca",
+        "chatSessionId": "sess_2f18ecc5-d285-4689-9d3e-3040cb5f6420",
+        "timestamp": 1798603231527
+      },
+      {
+        "executionId": "aa8d992d-c8a4-4c8e-93a5-e33d70a98aca",
+        "chatSessionId": "sess_2f18ecc5-d285-4689-9d3e-3040cb5f6420",
+        "timestamp": 1798604338926
+      },
+      {
+        "executionId": "aa8d992d-c8a4-4c8e-93a5-e33d70a98aca",
+        "chatSessionId": "sess_2f18ecc5-d285-4689-9d3e-3040cb5f6420",
+        "timestamp": 1798604763684
+      }
+    ],
+    "3.3 Implementar `QrTokenSigner` y `QrSigningKeyConfig`": [
+      {
+        "executionId": "aa8d992d-c8a4-4c8e-93a5-e33d70a98aca",
+        "chatSessionId": "sess_2f18ecc5-d285-4689-9d3e-3040cb5f6420",
+        "timestamp": 1798603231605
+      },
+      {
+        "executionId": "aa8d992d-c8a4-4c8e-93a5-e33d70a98aca",
+        "chatSessionId": "sess_2f18ecc5-d285-4689-9d3e-3040cb5f6420",
+        "timestamp": 1798604348434
+      },
+      {
+        "executionId": "aa8d992d-c8a4-4c8e-93a5-e33d70a98aca",
+        "chatSessionId": "sess_2f18ecc5-d285-4689-9d3e-3040cb5f6420",
+        "timestamp": 1798604764676
+      }
+    ],
+    "3.6 Implementar `AttendanceClassifier` y la validación de parámetros de sesión": [
+      {
+        "executionId": "aa8d992d-c8a4-4c8e-93a5-e33d70a98aca",
+        "chatSessionId": "sess_2f18ecc5-d285-4689-9d3e-3040cb5f6420",
+        "timestamp": 1798603231649
+      },
+      {
+        "executionId": "aa8d992d-c8a4-4c8e-93a5-e33d70a98aca",
+        "chatSessionId": "sess_2f18ecc5-d285-4689-9d3e-3040cb5f6420",
+        "timestamp": 1798604357439
+      },
+      {
+        "executionId": "aa8d992d-c8a4-4c8e-93a5-e33d70a98aca",
+        "chatSessionId": "sess_2f18ecc5-d285-4689-9d3e-3040cb5f6420",
+        "timestamp": 1798604765671
+      }
+    ],
+    "3.9 Implementar `SensitiveDataMasker` como conversor de Logback": [
+      {
+        "executionId": "aa8d992d-c8a4-4c8e-93a5-e33d70a98aca",
+        "chatSessionId": "sess_2f18ecc5-d285-4689-9d3e-3040cb5f6420",
+        "timestamp": 1798603231693
+      },
+      {
+        "executionId": "aa8d992d-c8a4-4c8e-93a5-e33d70a98aca",
+        "chatSessionId": "sess_2f18ecc5-d285-4689-9d3e-3040cb5f6420",
+        "timestamp": 1798604364708
+      },
+      {
+        "executionId": "aa8d992d-c8a4-4c8e-93a5-e33d70a98aca",
+        "chatSessionId": "sess_2f18ecc5-d285-4689-9d3e-3040cb5f6420",
+        "timestamp": 1798604766193
+      }
+    ],
+    "4. Checkpoint: utilidades base": [
+      {
+        "executionId": "aa8d992d-c8a4-4c8e-93a5-e33d70a98aca",
+        "chatSessionId": "sess_2f18ecc5-d285-4689-9d3e-3040cb5f6420",
+        "timestamp": 1798603231761
+      },
+      {
+        "executionId": "aa8d992d-c8a4-4c8e-93a5-e33d70a98aca",
+        "chatSessionId": "sess_2f18ecc5-d285-4689-9d3e-3040cb5f6420",
+        "timestamp": 1798604775833
+      },
+      {
+        "executionId": "aa8d992d-c8a4-4c8e-93a5-e33d70a98aca",
+        "chatSessionId": "sess_2f18ecc5-d285-4689-9d3e-3040cb5f6420",
+        "timestamp": 1798604954659
+      }
+    ],
+    "5.1 Crear el dominio `Group`, la clase `Keys` y `GroupRepository`": [
+      {
+        "executionId": "aa8d992d-c8a4-4c8e-93a5-e33d70a98aca",
+        "chatSessionId": "sess_2f18ecc5-d285-4689-9d3e-3040cb5f6420",
+        "timestamp": 1798603231796
+      },
+      {
+        "executionId": "aa8d992d-c8a4-4c8e-93a5-e33d70a98aca",
+        "chatSessionId": "sess_2f18ecc5-d285-4689-9d3e-3040cb5f6420",
+        "timestamp": 1798604969161
+      },
+      {
+        "executionId": "aa8d992d-c8a4-4c8e-93a5-e33d70a98aca",
+        "chatSessionId": "sess_2f18ecc5-d285-4689-9d3e-3040cb5f6420",
+        "timestamp": 1798605278289
+      }
+    ],
+    "5.2 Implementar `GroupService`, `GroupMapper` y los DTO de grupo": [
+      {
+        "executionId": "aa8d992d-c8a4-4c8e-93a5-e33d70a98aca",
+        "chatSessionId": "sess_2f18ecc5-d285-4689-9d3e-3040cb5f6420",
+        "timestamp": 1798603231841
+      },
+      {
+        "executionId": "aa8d992d-c8a4-4c8e-93a5-e33d70a98aca",
+        "chatSessionId": "sess_2f18ecc5-d285-4689-9d3e-3040cb5f6420",
+        "timestamp": 1798605505357
+      },
+      {
+        "executionId": "aa8d992d-c8a4-4c8e-93a5-e33d70a98aca",
+        "chatSessionId": "sess_2f18ecc5-d285-4689-9d3e-3040cb5f6420",
+        "timestamp": 1798605927732
+      }
+    ],
+    "5.4 Implementar `GroupController` con pruebas `@WebMvcTest`": [
+      {
+        "executionId": "aa8d992d-c8a4-4c8e-93a5-e33d70a98aca",
+        "chatSessionId": "sess_2f18ecc5-d285-4689-9d3e-3040cb5f6420",
+        "timestamp": 1798603231884
+      },
+      {
+        "executionId": "aa8d992d-c8a4-4c8e-93a5-e33d70a98aca",
+        "chatSessionId": "sess_2f18ecc5-d285-4689-9d3e-3040cb5f6420",
+        "timestamp": 1798605953961
+      },
+      {
+        "executionId": "aa8d992d-c8a4-4c8e-93a5-e33d70a98aca",
+        "chatSessionId": "sess_2f18ecc5-d285-4689-9d3e-3040cb5f6420",
+        "timestamp": 1798607326318
+      }
+    ],
+    "5.5 Escribir pruebas de integración de `GroupRepository` con Testcontainers": [
+      {
+        "executionId": "aa8d992d-c8a4-4c8e-93a5-e33d70a98aca",
+        "chatSessionId": "sess_2f18ecc5-d285-4689-9d3e-3040cb5f6420",
+        "timestamp": 1798603231927
+      },
+      {
+        "executionId": "aa8d992d-c8a4-4c8e-93a5-e33d70a98aca",
+        "chatSessionId": "sess_2f18ecc5-d285-4689-9d3e-3040cb5f6420",
+        "timestamp": 1798605945486
+      },
+      {
+        "executionId": "aa8d992d-c8a4-4c8e-93a5-e33d70a98aca",
+        "chatSessionId": "sess_2f18ecc5-d285-4689-9d3e-3040cb5f6420",
+        "timestamp": 1798607327297
+      }
+    ],
+    "6.1 Crear los dominios `Student` y `Enrollment` y sus repositorios": [
+      {
+        "executionId": "aa8d992d-c8a4-4c8e-93a5-e33d70a98aca",
+        "chatSessionId": "sess_2f18ecc5-d285-4689-9d3e-3040cb5f6420",
+        "timestamp": 1798603231980
+      },
+      {
+        "executionId": "aa8d992d-c8a4-4c8e-93a5-e33d70a98aca",
+        "chatSessionId": "sess_2f18ecc5-d285-4689-9d3e-3040cb5f6420",
+        "timestamp": 1798605293731
+      },
+      {
+        "executionId": "aa8d992d-c8a4-4c8e-93a5-e33d70a98aca",
+        "chatSessionId": "sess_2f18ecc5-d285-4689-9d3e-3040cb5f6420",
+        "timestamp": 1798605491688
+      }
+    ],
+    "6.2 Implementar `StudentService`, `StudentMapper` y los DTO de alumno": [
+      {
+        "executionId": "aa8d992d-c8a4-4c8e-93a5-e33d70a98aca",
+        "chatSessionId": "sess_2f18ecc5-d285-4689-9d3e-3040cb5f6420",
+        "timestamp": 1798603232024
+      },
+      {
+        "executionId": "aa8d992d-c8a4-4c8e-93a5-e33d70a98aca",
+        "chatSessionId": "sess_2f18ecc5-d285-4689-9d3e-3040cb5f6420",
+        "timestamp": 1798605514438
+      },
+      {
+        "executionId": "aa8d992d-c8a4-4c8e-93a5-e33d70a98aca",
+        "chatSessionId": "sess_2f18ecc5-d285-4689-9d3e-3040cb5f6420",
+        "timestamp": 1798605928725
+      }
+    ],
+    "6.4 Implementar `StudentController` con pruebas `@WebMvcTest`": [
+      {
+        "executionId": "aa8d992d-c8a4-4c8e-93a5-e33d70a98aca",
+        "chatSessionId": "sess_2f18ecc5-d285-4689-9d3e-3040cb5f6420",
+        "timestamp": 1798603232066
+      },
+      {
+        "executionId": "aa8d992d-c8a4-4c8e-93a5-e33d70a98aca",
+        "chatSessionId": "sess_2f18ecc5-d285-4689-9d3e-3040cb5f6420",
+        "timestamp": 1798605961029
+      },
+      {
+        "executionId": "aa8d992d-c8a4-4c8e-93a5-e33d70a98aca",
+        "chatSessionId": "sess_2f18ecc5-d285-4689-9d3e-3040cb5f6420",
+        "timestamp": 1798607328153
+      }
+    ],
+    "6.5 Escribir pruebas de integración de baja y anonimización": [
+      {
+        "executionId": "aa8d992d-c8a4-4c8e-93a5-e33d70a98aca",
+        "chatSessionId": "sess_2f18ecc5-d285-4689-9d3e-3040cb5f6420",
+        "timestamp": 1798603232141
+      },
+      {
+        "executionId": "aa8d992d-c8a4-4c8e-93a5-e33d70a98aca",
+        "chatSessionId": "sess_2f18ecc5-d285-4689-9d3e-3040cb5f6420",
+        "timestamp": 1798607339811
+      },
+      {
+        "executionId": "aa8d992d-c8a4-4c8e-93a5-e33d70a98aca",
+        "chatSessionId": "sess_2f18ecc5-d285-4689-9d3e-3040cb5f6420",
+        "timestamp": 1798607807355
+      }
+    ],
+    "7.1 Implementar `CsvStudentParser`": [
+      {
+        "executionId": "aa8d992d-c8a4-4c8e-93a5-e33d70a98aca",
+        "chatSessionId": "sess_2f18ecc5-d285-4689-9d3e-3040cb5f6420",
+        "timestamp": 1798603232183
+      },
+      {
+        "executionId": "aa8d992d-c8a4-4c8e-93a5-e33d70a98aca",
+        "chatSessionId": "sess_2f18ecc5-d285-4689-9d3e-3040cb5f6420",
+        "timestamp": 1798604976973
+      },
+      {
+        "executionId": "aa8d992d-c8a4-4c8e-93a5-e33d70a98aca",
+        "chatSessionId": "sess_2f18ecc5-d285-4689-9d3e-3040cb5f6420",
+        "timestamp": 1798605278804
+      }
+    ],
+    "7.5 Implementar `FileStorageRepository` y `CsvImportService`": [
+      {
+        "executionId": "aa8d992d-c8a4-4c8e-93a5-e33d70a98aca",
+        "chatSessionId": "sess_2f18ecc5-d285-4689-9d3e-3040cb5f6420",
+        "timestamp": 1798603232224
+      },
+      {
+        "executionId": "aa8d992d-c8a4-4c8e-93a5-e33d70a98aca",
+        "chatSessionId": "sess_2f18ecc5-d285-4689-9d3e-3040cb5f6420",
+        "timestamp": 1798605525139
+      },
+      {
+        "executionId": "aa8d992d-c8a4-4c8e-93a5-e33d70a98aca",
+        "chatSessionId": "sess_2f18ecc5-d285-4689-9d3e-3040cb5f6420",
+        "timestamp": 1798605929378
+      }
+    ],
+    "7.6 Implementar `CsvImportController` con pruebas de integración en S3Mock": [
+      {
+        "executionId": "aa8d992d-c8a4-4c8e-93a5-e33d70a98aca",
+        "chatSessionId": "sess_2f18ecc5-d285-4689-9d3e-3040cb5f6420",
+        "timestamp": 1798603232271
+      },
+      {
+        "executionId": "aa8d992d-c8a4-4c8e-93a5-e33d70a98aca",
+        "chatSessionId": "sess_2f18ecc5-d285-4689-9d3e-3040cb5f6420",
+        "timestamp": 1798607348268
+      },
+      {
+        "executionId": "aa8d992d-c8a4-4c8e-93a5-e33d70a98aca",
+        "chatSessionId": "sess_2f18ecc5-d285-4689-9d3e-3040cb5f6420",
+        "timestamp": 1798607808057
+      }
+    ],
+    "8. Checkpoint: grupos, alumnos y CSV": [
+      {
+        "executionId": "aa8d992d-c8a4-4c8e-93a5-e33d70a98aca",
+        "chatSessionId": "sess_2f18ecc5-d285-4689-9d3e-3040cb5f6420",
+        "timestamp": 1798603232311
+      },
+      {
+        "executionId": "aa8d992d-c8a4-4c8e-93a5-e33d70a98aca",
+        "chatSessionId": "sess_2f18ecc5-d285-4689-9d3e-3040cb5f6420",
+        "timestamp": 1798607818979
+      },
+      {
+        "executionId": "aa8d992d-c8a4-4c8e-93a5-e33d70a98aca",
+        "chatSessionId": "sess_2f18ecc5-d285-4689-9d3e-3040cb5f6420",
+        "timestamp": 1798609267320
+      }
+    ],
+    "9.1 Crear el dominio `ClassSession` y `ClassSessionRepository`": [
+      {
+        "executionId": "aa8d992d-c8a4-4c8e-93a5-e33d70a98aca",
+        "chatSessionId": "sess_2f18ecc5-d285-4689-9d3e-3040cb5f6420",
+        "timestamp": 1798603232356
+      },
+      {
+        "executionId": "aa8d992d-c8a4-4c8e-93a5-e33d70a98aca",
+        "chatSessionId": "sess_2f18ecc5-d285-4689-9d3e-3040cb5f6420",
+        "timestamp": 1798609285938
+      },
+      {
+        "executionId": "aa8d992d-c8a4-4c8e-93a5-e33d70a98aca",
+        "chatSessionId": "sess_2f18ecc5-d285-4689-9d3e-3040cb5f6420",
+        "timestamp": 1798609931275
+      }
+    ],
+    "9.2 Implementar `ClassSessionService` y `QrImageGenerator`": [
+      {
+        "executionId": "aa8d992d-c8a4-4c8e-93a5-e33d70a98aca",
+        "chatSessionId": "sess_2f18ecc5-d285-4689-9d3e-3040cb5f6420",
+        "timestamp": 1798603232397
+      },
+      {
+        "executionId": "aa8d992d-c8a4-4c8e-93a5-e33d70a98aca",
+        "chatSessionId": "sess_2f18ecc5-d285-4689-9d3e-3040cb5f6420",
+        "timestamp": 1798610253272
+      },
+      {
+        "executionId": "aa8d992d-c8a4-4c8e-93a5-e33d70a98aca",
+        "chatSessionId": "sess_2f18ecc5-d285-4689-9d3e-3040cb5f6420",
+        "timestamp": 1798610643431
+      }
+    ],
+    "9.3 Implementar `ClassSessionController` con pruebas `@WebMvcTest`": [
+      {
+        "executionId": "aa8d992d-c8a4-4c8e-93a5-e33d70a98aca",
+        "chatSessionId": "sess_2f18ecc5-d285-4689-9d3e-3040cb5f6420",
+        "timestamp": 1798603232439
+      },
+      {
+        "executionId": "aa8d992d-c8a4-4c8e-93a5-e33d70a98aca",
+        "chatSessionId": "sess_2f18ecc5-d285-4689-9d3e-3040cb5f6420",
+        "timestamp": 1798610656569
+      },
+      {
+        "executionId": "aa8d992d-c8a4-4c8e-93a5-e33d70a98aca",
+        "chatSessionId": "sess_2f18ecc5-d285-4689-9d3e-3040cb5f6420",
+        "timestamp": 1798611515162
+      }
+    ],
+    "10.1 Crear el dominio `AttendanceRecord` y `AttendanceRepository`": [
+      {
+        "executionId": "aa8d992d-c8a4-4c8e-93a5-e33d70a98aca",
+        "chatSessionId": "sess_2f18ecc5-d285-4689-9d3e-3040cb5f6420",
+        "timestamp": 1798603232479
+      },
+      {
+        "executionId": "aa8d992d-c8a4-4c8e-93a5-e33d70a98aca",
+        "chatSessionId": "sess_2f18ecc5-d285-4689-9d3e-3040cb5f6420",
+        "timestamp": 1798609298422
+      },
+      {
+        "executionId": "aa8d992d-c8a4-4c8e-93a5-e33d70a98aca",
+        "chatSessionId": "sess_2f18ecc5-d285-4689-9d3e-3040cb5f6420",
+        "timestamp": 1798609932044
+      }
+    ],
+    "10.2 Implementar `RateLimitService` y `RateLimitRepository`": [
+      {
+        "executionId": "aa8d992d-c8a4-4c8e-93a5-e33d70a98aca",
+        "chatSessionId": "sess_2f18ecc5-d285-4689-9d3e-3040cb5f6420",
+        "timestamp": 1798603232524
+      },
+      {
+        "executionId": "aa8d992d-c8a4-4c8e-93a5-e33d70a98aca",
+        "chatSessionId": "sess_2f18ecc5-d285-4689-9d3e-3040cb5f6420",
+        "timestamp": 1798609307110
+      },
+      {
+        "executionId": "aa8d992d-c8a4-4c8e-93a5-e33d70a98aca",
+        "chatSessionId": "sess_2f18ecc5-d285-4689-9d3e-3040cb5f6420",
+        "timestamp": 1798609932909
+      }
+    ],
+    "10.4 Implementar `AttendanceService.register`": [
+      {
+        "executionId": "aa8d992d-c8a4-4c8e-93a5-e33d70a98aca",
+        "chatSessionId": "sess_2f18ecc5-d285-4689-9d3e-3040cb5f6420",
+        "timestamp": 1798603232565
+      },
+      {
+        "executionId": "aa8d992d-c8a4-4c8e-93a5-e33d70a98aca",
+        "chatSessionId": "sess_2f18ecc5-d285-4689-9d3e-3040cb5f6420",
+        "timestamp": 1798610668115
+      },
+      {
+        "executionId": "aa8d992d-c8a4-4c8e-93a5-e33d70a98aca",
+        "chatSessionId": "sess_2f18ecc5-d285-4689-9d3e-3040cb5f6420",
+        "timestamp": 1798611516610
+      }
+    ],
+    "10.7 Implementar `listBySession` y `correct` en `AttendanceService`": [
+      {
+        "executionId": "aa8d992d-c8a4-4c8e-93a5-e33d70a98aca",
+        "chatSessionId": "sess_2f18ecc5-d285-4689-9d3e-3040cb5f6420",
+        "timestamp": 1798603232604
+      },
+      {
+        "executionId": "aa8d992d-c8a4-4c8e-93a5-e33d70a98aca",
+        "chatSessionId": "sess_2f18ecc5-d285-4689-9d3e-3040cb5f6420",
+        "timestamp": 1798611532922
+      },
+      {
+        "executionId": "aa8d992d-c8a4-4c8e-93a5-e33d70a98aca",
+        "chatSessionId": "sess_2f18ecc5-d285-4689-9d3e-3040cb5f6420",
+        "timestamp": 1798611964295
+      }
+    ],
+    "10.9 Implementar `PublicAttendanceController` y `AttendanceController` con pruebas `@WebMvcTest`": [
+      {
+        "executionId": "aa8d992d-c8a4-4c8e-93a5-e33d70a98aca",
+        "chatSessionId": "sess_2f18ecc5-d285-4689-9d3e-3040cb5f6420",
+        "timestamp": 1798603232643
+      },
+      {
+        "executionId": "aa8d992d-c8a4-4c8e-93a5-e33d70a98aca",
+        "chatSessionId": "sess_2f18ecc5-d285-4689-9d3e-3040cb5f6420",
+        "timestamp": 1798611979088
+      },
+      {
+        "executionId": "aa8d992d-c8a4-4c8e-93a5-e33d70a98aca",
+        "chatSessionId": "sess_2f18ecc5-d285-4689-9d3e-3040cb5f6420",
+        "timestamp": 1798612474378
+      }
+    ],
+    "10.10 Escribir pruebas de integración de concurrencia con Testcontainers": [
+      {
+        "executionId": "aa8d992d-c8a4-4c8e-93a5-e33d70a98aca",
+        "chatSessionId": "sess_2f18ecc5-d285-4689-9d3e-3040cb5f6420",
+        "timestamp": 1798603232679
+      },
+      {
+        "executionId": "aa8d992d-c8a4-4c8e-93a5-e33d70a98aca",
+        "chatSessionId": "sess_2f18ecc5-d285-4689-9d3e-3040cb5f6420",
+        "timestamp": 1798611988790
+      },
+      {
+        "executionId": "aa8d992d-c8a4-4c8e-93a5-e33d70a98aca",
+        "chatSessionId": "sess_2f18ecc5-d285-4689-9d3e-3040cb5f6420",
+        "timestamp": 1798612474549
+      }
+    ],
+    "11.1 Implementar `AttendanceCalculator.summarize`": [
+      {
+        "executionId": "aa8d992d-c8a4-4c8e-93a5-e33d70a98aca",
+        "chatSessionId": "sess_2f18ecc5-d285-4689-9d3e-3040cb5f6420",
+        "timestamp": 1798603232721
+      },
+      {
+        "executionId": "aa8d992d-c8a4-4c8e-93a5-e33d70a98aca",
+        "chatSessionId": "sess_2f18ecc5-d285-4689-9d3e-3040cb5f6420",
+        "timestamp": 1798609948461
+      },
+      {
+        "executionId": "aa8d992d-c8a4-4c8e-93a5-e33d70a98aca",
+        "chatSessionId": "sess_2f18ecc5-d285-4689-9d3e-3040cb5f6420",
+        "timestamp": 1798610239519
+      }
+    ],
+    "11.4 Implementar `DashboardService` y `DashboardController`": [
+      {
+        "executionId": "aa8d992d-c8a4-4c8e-93a5-e33d70a98aca",
+        "chatSessionId": "sess_2f18ecc5-d285-4689-9d3e-3040cb5f6420",
+        "timestamp": 1798603232773
+      },
+      {
+        "executionId": "aa8d992d-c8a4-4c8e-93a5-e33d70a98aca",
+        "chatSessionId": "sess_2f18ecc5-d285-4689-9d3e-3040cb5f6420",
+        "timestamp": 1798610678717
+      },
+      {
+        "executionId": "aa8d992d-c8a4-4c8e-93a5-e33d70a98aca",
+        "chatSessionId": "sess_2f18ecc5-d285-4689-9d3e-3040cb5f6420",
+        "timestamp": 1798611517218
+      }
+    ],
+    "12.1 Implementar `XlsxReportWriter`": [
+      {
+        "executionId": "aa8d992d-c8a4-4c8e-93a5-e33d70a98aca",
+        "chatSessionId": "sess_2f18ecc5-d285-4689-9d3e-3040cb5f6420",
+        "timestamp": 1798603232846
+      },
+      {
+        "executionId": "aa8d992d-c8a4-4c8e-93a5-e33d70a98aca",
+        "chatSessionId": "sess_2f18ecc5-d285-4689-9d3e-3040cb5f6420",
+        "timestamp": 1798610262135
+      },
+      {
+        "executionId": "aa8d992d-c8a4-4c8e-93a5-e33d70a98aca",
+        "chatSessionId": "sess_2f18ecc5-d285-4689-9d3e-3040cb5f6420",
+        "timestamp": 1798610643906
+      }
+    ],
+    "12.3 Implementar `PdfReportWriter` con prueba de ejemplo": [
+      {
+        "executionId": "aa8d992d-c8a4-4c8e-93a5-e33d70a98aca",
+        "chatSessionId": "sess_2f18ecc5-d285-4689-9d3e-3040cb5f6420",
+        "timestamp": 1798603232882
+      },
+      {
+        "executionId": "aa8d992d-c8a4-4c8e-93a5-e33d70a98aca",
+        "chatSessionId": "sess_2f18ecc5-d285-4689-9d3e-3040cb5f6420",
+        "timestamp": 1798610686063
+      },
+      {
+        "executionId": "aa8d992d-c8a4-4c8e-93a5-e33d70a98aca",
+        "chatSessionId": "sess_2f18ecc5-d285-4689-9d3e-3040cb5f6420",
+        "timestamp": 1798611518121
+      }
+    ],
+    "12.4 Implementar `ReportService` y `ReportController`": [
+      {
+        "executionId": "aa8d992d-c8a4-4c8e-93a5-e33d70a98aca",
+        "chatSessionId": "sess_2f18ecc5-d285-4689-9d3e-3040cb5f6420",
+        "timestamp": 1798603232920
+      },
+      {
+        "executionId": "aa8d992d-c8a4-4c8e-93a5-e33d70a98aca",
+        "chatSessionId": "sess_2f18ecc5-d285-4689-9d3e-3040cb5f6420",
+        "timestamp": 1798611542504
+      },
+      {
+        "executionId": "aa8d992d-c8a4-4c8e-93a5-e33d70a98aca",
+        "chatSessionId": "sess_2f18ecc5-d285-4689-9d3e-3040cb5f6420",
+        "timestamp": 1798611964965
+      }
+    ],
+    "13.1 Escribir `docs/api/openapi.yaml`": [
+      {
+        "executionId": "aa8d992d-c8a4-4c8e-93a5-e33d70a98aca",
+        "chatSessionId": "sess_2f18ecc5-d285-4689-9d3e-3040cb5f6420",
+        "timestamp": 1798603232960
+      },
+      {
+        "executionId": "aa8d992d-c8a4-4c8e-93a5-e33d70a98aca",
+        "chatSessionId": "sess_2f18ecc5-d285-4689-9d3e-3040cb5f6420",
+        "timestamp": 1798612484735
+      },
+      {
+        "executionId": "aa8d992d-c8a4-4c8e-93a5-e33d70a98aca",
+        "chatSessionId": "sess_2f18ecc5-d285-4689-9d3e-3040cb5f6420",
+        "timestamp": 1798612682804
+      }
+    ],
+    "14. Checkpoint: backend completo en local": [
+      {
+        "executionId": "aa8d992d-c8a4-4c8e-93a5-e33d70a98aca",
+        "chatSessionId": "sess_2f18ecc5-d285-4689-9d3e-3040cb5f6420",
+        "timestamp": 1798603233004
+      },
+      {
+        "executionId": "aa8d992d-c8a4-4c8e-93a5-e33d70a98aca",
+        "chatSessionId": "sess_2f18ecc5-d285-4689-9d3e-3040cb5f6420",
+        "timestamp": 1798612695753
+      }
+    ],
+    "15.1 Crear el proyecto React + Vite + TypeScript": [
+      {
+        "executionId": "aa8d992d-c8a4-4c8e-93a5-e33d70a98aca",
+        "chatSessionId": "sess_2f18ecc5-d285-4689-9d3e-3040cb5f6420",
+        "timestamp": 1798603233039
+      }
+    ],
+    "15.2 Implementar registro, verificación, inicio y cierre de sesión": [
+      {
+        "executionId": "aa8d992d-c8a4-4c8e-93a5-e33d70a98aca",
+        "chatSessionId": "sess_2f18ecc5-d285-4689-9d3e-3040cb5f6420",
+        "timestamp": 1798603233080
+      }
+    ],
+    "15.3 Implementar grupos, alumnos y carga de CSV": [
+      {
+        "executionId": "aa8d992d-c8a4-4c8e-93a5-e33d70a98aca",
+        "chatSessionId": "sess_2f18ecc5-d285-4689-9d3e-3040cb5f6420",
+        "timestamp": 1798603233119
+      }
+    ],
+    "15.4 Implementar la pantalla de QR en vivo": [
+      {
+        "executionId": "aa8d992d-c8a4-4c8e-93a5-e33d70a98aca",
+        "chatSessionId": "sess_2f18ecc5-d285-4689-9d3e-3040cb5f6420",
+        "timestamp": 1798603233162
+      }
+    ],
+    "15.5 Implementar la Página_Registro pública": [
+      {
+        "executionId": "aa8d992d-c8a4-4c8e-93a5-e33d70a98aca",
+        "chatSessionId": "sess_2f18ecc5-d285-4689-9d3e-3040cb5f6420",
+        "timestamp": 1798603233202
+      }
+    ],
+    "15.6 Implementar el dashboard": [
+      {
+        "executionId": "aa8d992d-c8a4-4c8e-93a5-e33d70a98aca",
+        "chatSessionId": "sess_2f18ecc5-d285-4689-9d3e-3040cb5f6420",
+        "timestamp": 1798603233247
+      }
+    ],
+    "15.7 Implementar historial de sesiones, corrección y descarga de reportes": [
+      {
+        "executionId": "aa8d992d-c8a4-4c8e-93a5-e33d70a98aca",
+        "chatSessionId": "sess_2f18ecc5-d285-4689-9d3e-3040cb5f6420",
+        "timestamp": 1798603233286
+      }
+    ],
+    "15.8 Implementar el aviso de privacidad": [
+      {
+        "executionId": "aa8d992d-c8a4-4c8e-93a5-e33d70a98aca",
+        "chatSessionId": "sess_2f18ecc5-d285-4689-9d3e-3040cb5f6420",
+        "timestamp": 1798603233323
+      }
+    ],
+    "16.1 Escribir `scripts/seed-local` (PowerShell y Bash)": [
+      {
+        "executionId": "aa8d992d-c8a4-4c8e-93a5-e33d70a98aca",
+        "chatSessionId": "sess_2f18ecc5-d285-4689-9d3e-3040cb5f6420",
+        "timestamp": 1798603233361
+      }
+    ],
+    "17. Checkpoint: sistema completo en local": [
+      {
+        "executionId": "aa8d992d-c8a4-4c8e-93a5-e33d70a98aca",
+        "chatSessionId": "sess_2f18ecc5-d285-4689-9d3e-3040cb5f6420",
+        "timestamp": 1798603233406
+      }
+    ],
+    "18.1 Definir la tabla de DynamoDB y los buckets de S3": [
+      {
+        "executionId": "aa8d992d-c8a4-4c8e-93a5-e33d70a98aca",
+        "chatSessionId": "sess_2f18ecc5-d285-4689-9d3e-3040cb5f6420",
+        "timestamp": 1798603233471
+      }
+    ],
+    "18.2 Definir Cognito User Pool y App Client": [
+      {
+        "executionId": "aa8d992d-c8a4-4c8e-93a5-e33d70a98aca",
+        "chatSessionId": "sess_2f18ecc5-d285-4689-9d3e-3040cb5f6420",
+        "timestamp": 1798603233508
+      }
+    ],
+    "18.3 Definir la función Lambda": [
+      {
+        "executionId": "aa8d992d-c8a4-4c8e-93a5-e33d70a98aca",
+        "chatSessionId": "sess_2f18ecc5-d285-4689-9d3e-3040cb5f6420",
+        "timestamp": 1798603233546
+      }
+    ],
+    "18.4 Definir la HTTP API": [
+      {
+        "executionId": "aa8d992d-c8a4-4c8e-93a5-e33d70a98aca",
+        "chatSessionId": "sess_2f18ecc5-d285-4689-9d3e-3040cb5f6420",
+        "timestamp": 1798603233585
+      }
+    ],
+    "18.5 Definir el bucket del frontend y CloudFront": [
+      {
+        "executionId": "aa8d992d-c8a4-4c8e-93a5-e33d70a98aca",
+        "chatSessionId": "sess_2f18ecc5-d285-4689-9d3e-3040cb5f6420",
+        "timestamp": 1798603233622
+      }
+    ],
+    "18.6 Definir Budget, alarma y notificaciones": [
+      {
+        "executionId": "aa8d992d-c8a4-4c8e-93a5-e33d70a98aca",
+        "chatSessionId": "sess_2f18ecc5-d285-4689-9d3e-3040cb5f6420",
+        "timestamp": 1798603233662
+      }
+    ],
+    "18.7 Crear la configuración por ambiente": [
+      {
+        "executionId": "aa8d992d-c8a4-4c8e-93a5-e33d70a98aca",
+        "chatSessionId": "sess_2f18ecc5-d285-4689-9d3e-3040cb5f6420",
+        "timestamp": 1798603233700
+      }
+    ],
+    "19.1 Escribir `scripts/deploy` (PowerShell y Bash)": [
+      {
+        "executionId": "aa8d992d-c8a4-4c8e-93a5-e33d70a98aca",
+        "chatSessionId": "sess_2f18ecc5-d285-4689-9d3e-3040cb5f6420",
+        "timestamp": 1798603233745
+      }
+    ],
+    "19.2 Escribir `scripts/destroy` (PowerShell y Bash)": [
+      {
+        "executionId": "aa8d992d-c8a4-4c8e-93a5-e33d70a98aca",
+        "chatSessionId": "sess_2f18ecc5-d285-4689-9d3e-3040cb5f6420",
+        "timestamp": 1798603233794
+      }
+    ],
+    "19.3 Escribir `scripts/smoke-test`": [
+      {
+        "executionId": "aa8d992d-c8a4-4c8e-93a5-e33d70a98aca",
+        "chatSessionId": "sess_2f18ecc5-d285-4689-9d3e-3040cb5f6420",
+        "timestamp": 1798603233834
+      }
+    ],
+    "20. Checkpoint: despliegue en `dev`": [
+      {
+        "executionId": "aa8d992d-c8a4-4c8e-93a5-e33d70a98aca",
+        "chatSessionId": "sess_2f18ecc5-d285-4689-9d3e-3040cb5f6420",
+        "timestamp": 1798603233877
+      }
+    ],
+    "21.1 Crear el workflow del backend": [
+      {
+        "executionId": "aa8d992d-c8a4-4c8e-93a5-e33d70a98aca",
+        "chatSessionId": "sess_2f18ecc5-d285-4689-9d3e-3040cb5f6420",
+        "timestamp": 1798603233919
+      }
+    ],
+    "21.2 Crear el workflow del frontend": [
+      {
+        "executionId": "aa8d992d-c8a4-4c8e-93a5-e33d70a98aca",
+        "chatSessionId": "sess_2f18ecc5-d285-4689-9d3e-3040cb5f6420",
+        "timestamp": 1798603233961
+      }
+    ],
+    "21.3 Crear el workflow de seguridad e infraestructura": [
+      {
+        "executionId": "aa8d992d-c8a4-4c8e-93a5-e33d70a98aca",
+        "chatSessionId": "sess_2f18ecc5-d285-4689-9d3e-3040cb5f6420",
+        "timestamp": 1798603234003
+      }
+    ],
+    "21.4 Crear el workflow de despliegue manual": [
+      {
+        "executionId": "aa8d992d-c8a4-4c8e-93a5-e33d70a98aca",
+        "chatSessionId": "sess_2f18ecc5-d285-4689-9d3e-3040cb5f6420",
+        "timestamp": 1798603234043
+      }
+    ],
+    "22.1 Escribir el `README.md`": [
+      {
+        "executionId": "aa8d992d-c8a4-4c8e-93a5-e33d70a98aca",
+        "chatSessionId": "sess_2f18ecc5-d285-4689-9d3e-3040cb5f6420",
+        "timestamp": 1798603234085
+      }
+    ],
+    "22.2 Agregar capturas y GIF de la demo": [
+      {
+        "executionId": "aa8d992d-c8a4-4c8e-93a5-e33d70a98aca",
+        "chatSessionId": "sess_2f18ecc5-d285-4689-9d3e-3040cb5f6420",
+        "timestamp": 1798603234127
+      }
+    ],
+    "23. Checkpoint final": [
+      {
+        "executionId": "aa8d992d-c8a4-4c8e-93a5-e33d70a98aca",
+        "chatSessionId": "sess_2f18ecc5-d285-4689-9d3e-3040cb5f6420",
+        "timestamp": 1798603234169
+      }
+    ],
+    "1. Preparar el esqueleto del backend y el entorno local": [
+      {
+        "executionId": "aa8d992d-c8a4-4c8e-93a5-e33d70a98aca",
+        "chatSessionId": "sess_2f18ecc5-d285-4689-9d3e-3040cb5f6420",
+        "timestamp": 1798604318104
+      }
+    ],
+    "2. Implementar el manejo de errores": [
+      {
+        "executionId": "aa8d992d-c8a4-4c8e-93a5-e33d70a98aca",
+        "chatSessionId": "sess_2f18ecc5-d285-4689-9d3e-3040cb5f6420",
+        "timestamp": 1798604762778
+      }
+    ],
+    "3. Implementar las utilidades puras": [
+      {
+        "executionId": "aa8d992d-c8a4-4c8e-93a5-e33d70a98aca",
+        "chatSessionId": "sess_2f18ecc5-d285-4689-9d3e-3040cb5f6420",
+        "timestamp": 1798604766261
+      }
+    ],
+    "5. Implementar la gestión de grupos": [
+      {
+        "executionId": "aa8d992d-c8a4-4c8e-93a5-e33d70a98aca",
+        "chatSessionId": "sess_2f18ecc5-d285-4689-9d3e-3040cb5f6420",
+        "timestamp": 1798607327341
+      }
+    ],
+    "6. Implementar la gestión de alumnos": [
+      {
+        "executionId": "aa8d992d-c8a4-4c8e-93a5-e33d70a98aca",
+        "chatSessionId": "sess_2f18ecc5-d285-4689-9d3e-3040cb5f6420",
+        "timestamp": 1798607807430
+      }
+    ],
+    "7. Implementar la carga masiva por CSV": [
+      {
+        "executionId": "aa8d992d-c8a4-4c8e-93a5-e33d70a98aca",
+        "chatSessionId": "sess_2f18ecc5-d285-4689-9d3e-3040cb5f6420",
+        "timestamp": 1798607808113
+      }
+    ],
+    "9. Implementar sesiones de clase y QR": [
+      {
+        "executionId": "aa8d992d-c8a4-4c8e-93a5-e33d70a98aca",
+        "chatSessionId": "sess_2f18ecc5-d285-4689-9d3e-3040cb5f6420",
+        "timestamp": 1798611515252
+      }
+    ],
+    "11. Implementar el dashboard": [
+      {
+        "executionId": "aa8d992d-c8a4-4c8e-93a5-e33d70a98aca",
+        "chatSessionId": "sess_2f18ecc5-d285-4689-9d3e-3040cb5f6420",
+        "timestamp": 1798611517275
+      }
+    ],
+    "12. Implementar los reportes": [
+      {
+        "executionId": "aa8d992d-c8a4-4c8e-93a5-e33d70a98aca",
+        "chatSessionId": "sess_2f18ecc5-d285-4689-9d3e-3040cb5f6420",
+        "timestamp": 1798611965020
+      }
+    ],
+    "10. Implementar el registro y la corrección de asistencia": [
+      {
+        "executionId": "aa8d992d-c8a4-4c8e-93a5-e33d70a98aca",
+        "chatSessionId": "sess_2f18ecc5-d285-4689-9d3e-3040cb5f6420",
+        "timestamp": 1798612474606
+      }
+    ],
+    "13. Documentar la API": [
+      {
+        "executionId": "aa8d992d-c8a4-4c8e-93a5-e33d70a98aca",
+        "chatSessionId": "sess_2f18ecc5-d285-4689-9d3e-3040cb5f6420",
+        "timestamp": 1798612682910
+      }
+    ]
+  }
+}
