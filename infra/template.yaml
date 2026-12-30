@@ -13,8 +13,7 @@ Description: >-
 # template, so origins are built with !GetAtt Distribution.DomainName.
 # CloudFormation orders the resources itself; neither the bucket nor the API
 # depend on the distribution in the other direction, so there is no cycle.
-# Until task 18.5 adds the distribution, the origin comes from the
-# FrontendOriginOverride parameter, which afterwards remains only as an override
+# FrontendOriginOverride, when set, replaces the CloudFront origin
 # (e.g. a custom domain).
 # ---------------------------------------------------------------------------
 
@@ -39,7 +38,6 @@ Conditions:
   IsProd: !Equals [!Ref Environment, prod]
   IsDev: !Equals [!Ref Environment, dev]
   HasFrontendOrigin: !Not [!Equals [!Ref FrontendOriginOverride, ""]]
-  HasCorsOrigins: !Or [!Condition IsDev, !Condition HasFrontendOrigin]
 
 Resources:
   # -------------------------------------------------------------------------
@@ -106,25 +104,26 @@ Resources:
       OwnershipControls:
         Rules:
           - ObjectOwnership: BucketOwnerEnforced
-      # CORS is omitted in prod until an origin exists (override or 18.5).
-      CorsConfiguration: !If
-        - HasCorsOrigins
-        - CorsRules:
-            - Id: FrontendUploadDownload
-              AllowedMethods: [PUT, GET]
-              AllowedHeaders: ["*"]
-              ExposedHeaders: [ETag]
-              MaxAge: 3000
-              # Task 18.5: use !Sub "https://${Distribution.DomainName}" when
-              # FrontendOriginOverride is empty. localhost:5173 only in dev.
-              AllowedOrigins: !If
-                - IsDev
-                - !If
+      # Origin: FrontendOriginOverride if set, else this stack's CloudFront
+      # domain. localhost:5173 is added only in dev.
+      CorsConfiguration:
+        CorsRules:
+          - Id: FrontendUploadDownload
+            AllowedMethods: [PUT, GET]
+            AllowedHeaders: ["*"]
+            ExposedHeaders: [ETag]
+            MaxAge: 3000
+            AllowedOrigins: !If
+              - IsDev
+              - - !If
                   - HasFrontendOrigin
-                  - [!Ref FrontendOriginOverride, "http://localhost:5173"]
-                  - ["http://localhost:5173"]
-                - [!Ref FrontendOriginOverride]
-        - !Ref AWS::NoValue
+                  - !Ref FrontendOriginOverride
+                  - !Sub "https://${Distribution.DomainName}"
+                - "http://localhost:5173"
+              - - !If
+                  - HasFrontendOrigin
+                  - !Ref FrontendOriginOverride
+                  - !Sub "https://${Distribution.DomainName}"
       LifecycleConfiguration:
         Rules:
           - Id: ExpireReports
@@ -334,16 +333,15 @@ Resources:
           APP_S3_BUCKET: !Ref FilesBucket
           APP_S3_PUBLIC_ENDPOINT: ""
           APP_QR_SIGNING_KEY_PARAMETER: !Sub /asistenciaqr/${Environment}/qr-signing-key
-          # Task 18.5: replace with !Sub "https://${Distribution.DomainName}"
-          # (plus the override when set).
+          # Override when set, else this stack's CloudFront domain.
           APP_CORS_ALLOWED_ORIGINS: !If
             - HasFrontendOrigin
             - !Ref FrontendOriginOverride
-            - "https://REPLACE-IN-TASK-18.5.invalid"
+            - !Sub "https://${Distribution.DomainName}"
           APP_FRONTEND_BASE_URL: !If
             - HasFrontendOrigin
             - !Ref FrontendOriginOverride
-            - "https://REPLACE-IN-TASK-18.5.invalid"
+            - !Sub "https://${Distribution.DomainName}"
           JAVA_TOOL_OPTIONS: "-XX:+TieredCompilation -XX:TieredStopAtLevel=1"
 
   # -------------------------------------------------------------------------
@@ -353,10 +351,220 @@ Resources:
   # -------------------------------------------------------------------------
   # Frontend: web bucket, CloudFront distribution with OAC (task 18.5)
   # -------------------------------------------------------------------------
+  # No cycle: Distribution, WebBucket, OAC and the headers policy reference no
+  # backend resource. The Lambda and FilesBucket depend on Distribution, never
+  # the other way round. That is why the CSP uses region-scoped wildcards for
+  # execute-api and S3 (presigned PUT/GET) instead of the exact resource names.
+  WebBucket:
+    Type: AWS::S3::Bucket
+    DeletionPolicy: !If [IsProd, Retain, Delete]
+    UpdateReplacePolicy: !If [IsProd, Retain, Delete]
+    Properties:
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault:
+              SSEAlgorithm: AES256
+      OwnershipControls:
+        Rules:
+          - ObjectOwnership: BucketOwnerEnforced
+
+  WebOriginAccessControl:
+    Type: AWS::CloudFront::OriginAccessControl
+    Properties:
+      OriginAccessControlConfig:
+        Name: !Sub asistenciaqr-${Environment}-web-oac
+        OriginAccessControlOriginType: s3
+        SigningBehavior: always
+        SigningProtocol: sigv4
+
+  # CSP notes: 'unsafe-inline' is allowed only in style-src (Vue/Vite inject
+  # inline styles). Scripts are restricted to 'self'. img-src allows data: for
+  # the QR image. connect-src allows the API Gateway and S3 endpoints of the
+  # region (wildcards, see above) and Cognito for login.
+  WebResponseHeadersPolicy:
+    Type: AWS::CloudFront::ResponseHeadersPolicy
+    Properties:
+      ResponseHeadersPolicyConfig:
+        Name: !Sub asistenciaqr-${Environment}-security-headers
+        SecurityHeadersConfig:
+          StrictTransportSecurity:
+            AccessControlMaxAgeSec: 63072000
+            IncludeSubdomains: true
+            Preload: false
+            Override: true
+          ContentTypeOptions:
+            Override: true
+          FrameOptions:
+            FrameOption: DENY
+            Override: true
+          ReferrerPolicy:
+            ReferrerPolicy: strict-origin-when-cross-origin
+            Override: true
+          ContentSecurityPolicy:
+            Override: true
+            ContentSecurityPolicy: !Sub >-
+              default-src 'self';
+              script-src 'self';
+              style-src 'self' 'unsafe-inline';
+              img-src 'self' data:;
+              font-src 'self' data:;
+              connect-src 'self'
+              https://*.execute-api.${AWS::Region}.amazonaws.com
+              https://cognito-idp.${AWS::Region}.amazonaws.com
+              https://*.s3.${AWS::Region}.amazonaws.com
+              https://*.s3.amazonaws.com;
+              object-src 'none';
+              base-uri 'self';
+              form-action 'self';
+              frame-ancestors 'none'
+
+  Distribution:
+    Type: AWS::CloudFront::Distribution
+    Properties:
+      DistributionConfig:
+        Enabled: true
+        Comment: !Sub asistenciaqr-${Environment} frontend
+        HttpVersion: http2and3
+        IPV6Enabled: true
+        PriceClass: PriceClass_100
+        DefaultRootObject: index.html
+        Origins:
+          - Id: WebBucketOrigin
+            DomainName: !GetAtt WebBucket.RegionalDomainName
+            OriginAccessControlId: !GetAtt WebOriginAccessControl.Id
+            S3OriginConfig:
+              OriginAccessIdentity: "" # OAC, not OAI
+        DefaultCacheBehavior:
+          TargetOriginId: WebBucketOrigin
+          ViewerProtocolPolicy: redirect-to-https
+          AllowedMethods: [GET, HEAD]
+          CachedMethods: [GET, HEAD]
+          Compress: true
+          CachePolicyId: 658327ea-f89d-4fab-a63d-7e88639e58f6 # Managed-CachingOptimized
+          ResponseHeadersPolicyId: !Ref WebResponseHeadersPolicy
+        # SPA routes (/r, /groups/...) do not exist as S3 objects: S3 answers
+        # 403 (no ListBucket) or 404, so serve index.html with 200.
+        CustomErrorResponses:
+          - ErrorCode: 403
+            ResponseCode: 200
+            ResponsePagePath: /index.html
+            ErrorCachingMinTTL: 0
+          - ErrorCode: 404
+            ResponseCode: 200
+            ResponsePagePath: /index.html
+            ErrorCachingMinTTL: 0
+
+  WebBucketPolicy:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref WebBucket
+      PolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Sid: AllowCloudFrontOacRead
+            Effect: Allow
+            Principal:
+              Service: cloudfront.amazonaws.com
+            Action: s3:GetObject
+            Resource: !Sub "${WebBucket.Arn}/*"
+            Condition:
+              StringEquals:
+                AWS:SourceArn: !Sub "arn:${AWS::Partition}:cloudfront::${AWS::AccountId}:distribution/${Distribution}"
 
   # -------------------------------------------------------------------------
   # Operations: AWS Budget 1 USD, CloudWatch alarm, SNS topic (task 18.6)
   # -------------------------------------------------------------------------
+  # SNS topic for operational alerts. Intentionally NOT encrypted: the AWS
+  # managed key alias/aws/sns has an immutable key policy that does not grant
+  # cloudwatch.amazonaws.com kms:GenerateDataKey/Decrypt, so alarm actions to
+  # a topic encrypted with it fail silently. The alternative (customer managed
+  # KMS key with a policy for CloudWatch) costs ~1 USD/month, which would
+  # consume the whole budget. Alert messages contain no sensitive data.
+  # NOTE: after deploying, AWS sends a confirmation email to AlertEmail; the
+  # user must click "Confirm subscription" or no alarm emails are delivered.
+  AlertsTopic:
+    Type: AWS::SNS::Topic
+    Properties:
+      TopicName: !Sub asistenciaqr-${Environment}-alerts
+      Subscription:
+        - Protocol: email
+          Endpoint: !Ref AlertEmail
+
+  # Only CloudWatch publishes to the topic; the budget emails AlertEmail
+  # directly, so budgets.amazonaws.com needs no permission here.
+  AlertsTopicPolicy:
+    Type: AWS::SNS::TopicPolicy
+    Properties:
+      Topics:
+        - !Ref AlertsTopic
+      PolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Sid: AllowCloudWatchAlarmsPublish
+            Effect: Allow
+            Principal:
+              Service: cloudwatch.amazonaws.com
+            Action: sns:Publish
+            Resource: !Ref AlertsTopic
+            Condition:
+              StringEquals:
+                AWS:SourceAccount: !Ref AWS::AccountId
+
+  # Monthly cost budget of 1 USD. Budgets are account-global (not regional,
+  # not per stack); the first two budgets per account are free. A budget only
+  # NOTIFIES: it never stops or throttles any service.
+  MonthlyBudget:
+    Type: AWS::Budgets::Budget
+    Properties:
+      Budget:
+        BudgetName: !Sub asistenciaqr-${Environment}-monthly
+        BudgetType: COST
+        TimeUnit: MONTHLY
+        BudgetLimit:
+          Amount: 1
+          Unit: USD
+      NotificationsWithSubscribers:
+        - Notification:
+            NotificationType: ACTUAL
+            ComparisonOperator: GREATER_THAN
+            Threshold: 80
+            ThresholdType: PERCENTAGE
+          Subscribers:
+            - SubscriptionType: EMAIL
+              Address: !Ref AlertEmail
+        - Notification:
+            NotificationType: ACTUAL
+            ComparisonOperator: GREATER_THAN
+            Threshold: 100
+            ThresholdType: PERCENTAGE
+          Subscribers:
+            - SubscriptionType: EMAIL
+              Address: !Ref AlertEmail
+
+  # Alarm when the API Lambda reports more than 5 errors in 5 minutes.
+  ApiFunctionErrorsAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: !Sub asistenciaqr-${Environment}-api-lambda-errors
+      AlarmDescription: API Lambda Errors Sum > 5 within 300 seconds.
+      Namespace: AWS/Lambda
+      MetricName: Errors
+      Dimensions:
+        - Name: FunctionName
+          Value: !Ref ApiFunction
+      Statistic: Sum
+      Period: 300
+      EvaluationPeriods: 1
+      Threshold: 5
+      ComparisonOperator: GreaterThanThreshold
+      TreatMissingData: notBreaching
+      AlarmActions:
+        - !Ref AlertsTopic
 
 Outputs:
   TableName:
@@ -383,3 +591,12 @@ Outputs:
   FunctionAliasArn:
     Description: ARN of the "live" alias (SnapStart published version).
     Value: !Ref ApiFunctionAliasLive
+  FrontendBucketName:
+    Description: Private bucket with the built SPA (dist/).
+    Value: !Ref WebBucket
+  DistributionId:
+    Description: CloudFront distribution ID (for invalidations).
+    Value: !Ref Distribution
+  FrontendUrl:
+    Description: Public URL of the frontend.
+    Value: !Sub "https://${Distribution.DomainName}"
