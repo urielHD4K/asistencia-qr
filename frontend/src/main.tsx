@@ -5,6 +5,8 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { AppRoutes } from './App';
 import { AuthProvider } from './auth/AuthContext';
 import { ApiError } from './api/apiClient';
+import './styles/theme.css';
+import './styles/tokens.css';
 import './styles/global.css';
 
 const queryClient = new QueryClient({

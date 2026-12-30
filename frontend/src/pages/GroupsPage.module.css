@@ -1,0 +1,81 @@
+.header {
+  min-height: 48px;
+}
+.grid {
+  display: grid;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  grid-template-columns: 1fr;
+}
+/* Mediano: 2 columnas; expandido: 3 */
+@media (min-width: 600px) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 840px) {
+  .grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+.group {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+.top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+.titles {
+  min-width: 0;
+}
+.name {
+  font: var(--md-sys-typescale-title-large);
+  overflow-wrap: anywhere;
+}
+/* Toda la tarjeta es el área táctil del enlace; las acciones quedan por encima. */
+.link {
+  color: var(--md-sys-color-on-surface);
+  text-decoration: none;
+}
+.link::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: var(--md-sys-shape-corner-medium);
+}
+.link:focus-visible {
+  outline: none;
+}
+.link:focus-visible::after {
+  outline: 3px solid var(--md-sys-color-primary);
+  outline-offset: 2px;
+}
+.metric {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+.percent,
+.percentLow {
+  font: var(--md-sys-typescale-headline-small);
+}
+.percent {
+  color: var(--md-ext-color-present);
+}
+.percentLow {
+  color: var(--md-sys-color-error);
+}
+.actions {
+  position: relative; /* por encima del ::after del enlace */
+  z-index: 1;
+  margin-top: auto;
+  justify-content: flex-end;
+}

@@ -2,6 +2,7 @@ import type { HTMLAttributes } from 'react';
 import styles from './Card.module.css';
 
 interface Props extends HTMLAttributes<HTMLElement> {
+  noValidate?: boolean;
   variant?: 'elevated' | 'filled' | 'outlined';
   as?: 'div' | 'section' | 'article' | 'li' | 'form';
   /** Sin relleno interno (para tablas/listas que llegan al borde). */

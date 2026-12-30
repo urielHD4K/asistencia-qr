@@ -1,0 +1,98 @@
+.layout {
+  display: grid;
+  gap: var(--space-4);
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+}
+/* El QR queda blanco aunque el tema sea oscuro: el contraste negro/blanco es lo que asegura el escaneo. */
+.qrFrame {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+  padding: var(--space-4);
+  border-radius: var(--md-sys-shape-corner-large);
+  background: #fff;
+  color: #1b1b21;
+  box-shadow: var(--md-sys-elevation-level1-shadow);
+}
+.qr {
+  display: block;
+  width: min(100%, 28rem);
+  height: auto;
+  aspect-ratio: 1;
+  image-rendering: pixelated;
+}
+.url {
+  max-width: 100%;
+  margin: 0;
+  font: var(--md-sys-typescale-body-small);
+  color: #46464f;
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+.side {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+}
+.timer {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1);
+}
+.countdown {
+  font: var(--md-sys-typescale-display-medium);
+  letter-spacing: var(--md-sys-typescale-display-medium-tracking);
+  font-variant-numeric: tabular-nums;
+  color: var(--md-sys-color-primary);
+}
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+.metric {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+.number {
+  font: var(--md-sys-typescale-display-small);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Mediano (>= 600): el QR sigue arriba pero el panel se reparte en dos columnas */
+/* Expandido (>= 840): laptop/proyector, QR grande a la izquierda y contador display a la derecha */
+@media (min-width: 840px) {
+  .layout {
+    grid-template-columns: minmax(0, 1.15fr) minmax(18rem, 1fr);
+    gap: var(--space-8);
+  }
+  .qr {
+    /* Altura disponible: viewport menos barra, título y márgenes */
+    width: min(100%, calc(100dvh - 15rem));
+  }
+  .countdown {
+    font: var(--md-sys-typescale-display-large);
+    letter-spacing: var(--md-sys-typescale-display-large-tracking);
+  }
+  .number {
+    font: var(--md-sys-typescale-display-medium);
+  }
+}
+
+/* Proyector / pantalla completa: el QR ocupa casi todo el alto */
+.qrFrame:fullscreen {
+  justify-content: center;
+  width: 100vw;
+  height: 100vh;
+  padding: var(--space-4);
+  border-radius: 0;
+}
+.qrFrame:fullscreen .qr {
+  width: min(92vw, 88vh);
+}

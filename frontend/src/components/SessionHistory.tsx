@@ -11,14 +11,26 @@ import type {
 } from '../api/types';
 import { groupKeys } from '../hooks/useGroups';
 import { ErrorMessage } from './ErrorMessage';
+import { Button } from './ui/Button';
+import { Card } from './ui/Card';
+import { Chip, type ChipTone } from './ui/Chip';
+import { List, ListItem } from './ui/List';
+import { Loading } from './ui/Progress';
+import { Select } from './ui/Select';
+import { Table } from './ui/Table';
 
 const ATTENDANCE_STATUSES: AttendanceStatus[] = ['PRESENTE', 'RETARDO', 'AUSENTE', 'JUSTIFICADO'];
-
 const STATUS_LABELS: Record<AttendanceStatus, string> = {
   PRESENTE: 'Presente',
   RETARDO: 'Retardo',
   AUSENTE: 'Ausente',
   JUSTIFICADO: 'Justificado',
+};
+const STATUS_TONES: Record<AttendanceStatus, ChipTone> = {
+  PRESENTE: 'present',
+  RETARDO: 'late',
+  AUSENTE: 'absent',
+  JUSTIFICADO: 'excused',
 };
 
 const dateTimeFmt = new Intl.DateTimeFormat('es-MX', { dateStyle: 'medium', timeStyle: 'short' });
@@ -53,22 +65,32 @@ function AttendanceRow({
     onSuccess: () => qc.invalidateQueries({ queryKey: attendanceKey(gid, sid) }),
   });
   const pending = isPending(entry, sessionStatus);
+
   return (
     <tr>
-      <td>{entry.matricula}</td>
-      <td>{entry.name}</td>
-      <td>
-        {pending ? 'Pendiente' : STATUS_LABELS[entry.status]}
-        {entry.manual && (
-          <span className="muted" title="Corregido manualmente">
-            {' '}
-            (corrección manual)
-          </span>
-        )}
+      <td data-label="Matrícula">{entry.matricula}</td>
+      <td data-label="Nombre">{entry.name}</td>
+      <td data-label="Estado">
+        <span className="row">
+          {pending ? (
+            <Chip variant="status">Pendiente</Chip>
+          ) : (
+            <Chip variant="status" tone={STATUS_TONES[entry.status]}>
+              {STATUS_LABELS[entry.status]}
+            </Chip>
+          )}
+          {entry.manual && (
+            <span className="muted" title="Corregido manualmente">
+              (corrección manual)
+            </span>
+          )}
+        </span>
       </td>
-      <td>{entry.recordedAt ? timeFmt.format(new Date(entry.recordedAt)) : '—'}</td>
-      <td>
-        <select
+      <td data-label="Hora">
+        {entry.recordedAt ? timeFmt.format(new Date(entry.recordedAt)) : '—'}
+      </td>
+      <td data-label="Corregir">
+        <Select
           aria-label={`Corregir estado de ${entry.matricula}`}
           value={pending ? '' : entry.status}
           disabled={correct.isPending}
@@ -82,7 +104,7 @@ function AttendanceRow({
               {STATUS_LABELS[s]}
             </option>
           ))}
-        </select>
+        </Select>
         <ErrorMessage error={correct.error} />
       </td>
     </tr>
@@ -97,19 +119,19 @@ function SessionAttendance({ gid, sid }: { gid: string; sid: string }) {
         `/groups/${encodeURIComponent(gid)}/sessions/${encodeURIComponent(sid)}/attendance`,
       ),
   });
-  if (attendance.isPending) return <p className="muted">Cargando asistencia…</p>;
+  if (attendance.isPending) return <Loading>Cargando asistencia…</Loading>;
   if (attendance.error) return <ErrorMessage error={attendance.error} />;
   const { entries, sessionStatus } = attendance.data;
   if (entries.length === 0) return <p className="muted">Sin alumnos inscritos.</p>;
   return (
-    <table style={{ width: '100%' }} aria-label="Asistencia de la sesión">
+    <Table stack aria-label="Asistencia de la sesión">
       <thead>
         <tr>
-          <th align="left">Matrícula</th>
-          <th align="left">Nombre</th>
-          <th align="left">Estado</th>
-          <th align="left">Hora</th>
-          <th align="left">Corregir</th>
+          <th>Matrícula</th>
+          <th>Nombre</th>
+          <th>Estado</th>
+          <th>Hora</th>
+          <th>Corregir</th>
         </tr>
       </thead>
       <tbody>
@@ -117,29 +139,43 @@ function SessionAttendance({ gid, sid }: { gid: string; sid: string }) {
           <AttendanceRow key={e.matricula} gid={gid} sid={sid} entry={e} sessionStatus={sessionStatus} />
         ))}
       </tbody>
-    </table>
+    </Table>
   );
 }
 
 function SessionItem({ gid, session }: { gid: string; session: ClassSessionResponse }) {
   const [expanded, setExpanded] = useState(false);
+  const open = session.status === 'OPEN';
   return (
-    <li className="card" style={{ marginTop: 'var(--space-2)' }}>
-      <div style={{ display: 'flex', gap: 'var(--space-2)', flexWrap: 'wrap', alignItems: 'center' }}>
-        <strong>{dateTimeFmt.format(new Date(session.startedAt))}</strong>
-        <span>{session.durationMinutes} min</span>
-        {session.status === 'OPEN' ? (
-          <Link to={`/groups/${gid}/live/${session.id}`}>Abierta: ver QR en vivo</Link>
-        ) : (
-          <span>Cerrada</span>
-        )}
-        <span>Intentos bloqueados: {session.blockedAttempts}</span>
-        <button type="button" aria-expanded={expanded} onClick={() => setExpanded((v) => !v)}>
+    <ListItem
+      icon={open ? 'qr' : 'checkCircle'}
+      headline={<strong>{dateTimeFmt.format(new Date(session.startedAt))}</strong>}
+      supporting={
+        <>
+          <span>{session.durationMinutes} min</span>
+          {' · '}
+          {open ? (
+            <Link to={`/groups/${gid}/live/${session.id}`}>Abierta: ver QR en vivo</Link>
+          ) : (
+            <span>Cerrada</span>
+          )}
+          <br />
+          <span>Intentos bloqueados: {session.blockedAttempts}</span>
+        </>
+      }
+      trailing={
+        <Button
+          variant="outlined"
+          icon={expanded ? 'expandLess' : 'expandMore'}
+          aria-expanded={expanded}
+          onClick={() => setExpanded((v) => !v)}
+        >
           {expanded ? 'Ocultar asistencia' : 'Ver asistencia'}
-        </button>
-      </div>
+        </Button>
+      }
+    >
       {expanded && <SessionAttendance gid={gid} sid={session.id} />}
-    </li>
+    </ListItem>
   );
 }
 
@@ -154,26 +190,31 @@ export function SessionHistory({ gid }: { gid: string }) {
     getNextPageParam: (last) => last.nextCursor ?? undefined,
   });
   const items = sessions.data?.pages.flatMap((p) => p.items) ?? [];
+
   return (
-    <div className="card" style={{ marginTop: 'var(--space-4)' }}>
+    <Card variant="elevated" className="stack">
       <h2>Historial de sesiones</h2>
-      {sessions.isPending && <p className="muted">Cargando sesiones…</p>}
+      {sessions.isPending && <Loading>Cargando sesiones…</Loading>}
       <ErrorMessage error={sessions.error} />
       {sessions.data && items.length === 0 && <p className="muted">Aún no hay sesiones.</p>}
-      <ul style={{ listStyle: 'none', padding: 0 }}>
-        {items.map((s) => (
-          <SessionItem key={s.id} gid={gid} session={s} />
-        ))}
-      </ul>
-      {sessions.hasNextPage && (
-        <button
-          type="button"
-          disabled={sessions.isFetchingNextPage}
-          onClick={() => void sessions.fetchNextPage()}
-        >
-          {sessions.isFetchingNextPage ? 'Cargando…' : 'Cargar más'}
-        </button>
+      {items.length > 0 && (
+        <List aria-label="Sesiones">
+          {items.map((s) => (
+            <SessionItem key={s.id} gid={gid} session={s} />
+          ))}
+        </List>
       )}
-    </div>
+      {sessions.hasNextPage && (
+        <div className="actions actions--inline">
+          <Button
+            variant="outlined"
+            disabled={sessions.isFetchingNextPage}
+            onClick={() => void sessions.fetchNextPage()}
+          >
+            {sessions.isFetchingNextPage ? 'Cargando…' : 'Cargar más'}
+          </Button>
+        </div>
+      )}
+    </Card>
   );
 }

@@ -59,7 +59,8 @@ describe('DashboardPage', () => {
     expect(beto).toHaveTextContent('Menor a 80 %');
     const ana = screen.getByText('Ana').closest('tr')!;
     expect(ana).not.toHaveAttribute('data-low');
-    expect(screen.getByText(/Sesiones/, { selector: 'p' })).toHaveTextContent('75.0 %');
+    expect(screen.getByText('Asistencia del grupo').closest('p')).toHaveTextContent('75.0 %');
+    expect(screen.getByText('Sesiones cerradas').closest('p')).toHaveTextContent('10');
   });
 
   it('shows message when there are no sessions', async () => {

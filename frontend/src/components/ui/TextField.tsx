@@ -28,7 +28,7 @@ export function TextField({ label, error, supportingText, className, id, ...inpu
           id={fieldId}
           className={styles.input}
           aria-invalid={error ? true : undefined}
-          aria-describedby={help ? helpId : undefined}
+          aria-describedby={[input['aria-describedby'], help ? helpId : undefined].filter(Boolean).join(' ') || undefined}
         />
         <label htmlFor={fieldId} className={styles.label}>
           {label}

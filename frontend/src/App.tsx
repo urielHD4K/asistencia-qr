@@ -2,6 +2,7 @@ import { lazy, Suspense } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { Layout } from './components/Layout';
 import { RequireAuth } from './auth/RequireAuth';
+import { Loading } from './components/ui/Progress';
 import { NotFoundPage } from './pages/placeholders';
 const DashboardPage = lazy(() => import('./pages/DashboardPage'));
 const LiveSessionPage = lazy(() => import('./pages/LiveSessionPage'));
@@ -16,7 +17,7 @@ const VerifyPage = lazy(() => import('./pages/VerifyPage'));
 
 export function AppRoutes() {
   return (
-    <Suspense fallback={<p className="muted">Cargando…</p>}>
+    <Suspense fallback={<Loading>Cargando…</Loading>}>
       <Routes>
         <Route path="/r" element={<RegisterPage />} />
         <Route element={<Layout />}>

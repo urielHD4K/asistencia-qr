@@ -1,51 +1,51 @@
 .shell {
   min-height: 100vh;
+  min-height: 100dvh;
   display: flex;
   flex-direction: column;
+  min-width: 0;
 }
-
-.header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
+.skip {
+  position: absolute;
+  inset-inline-start: var(--space-2);
+  top: -100px;
+  z-index: 200;
   padding: var(--space-3) var(--space-4);
-  background: var(--color-surface);
-  border-bottom: 1px solid var(--color-border);
+  border-radius: var(--md-sys-shape-corner-small);
+  background: var(--md-sys-color-inverse-surface);
+  color: var(--md-sys-color-inverse-on-surface);
 }
-
-.brand {
-  font-weight: 700;
-  font-size: 1.125rem;
-  color: var(--color-primary);
-  text-decoration: none;
+.skip:focus {
+  top: var(--space-2);
 }
-
-.nav {
-  display: flex;
-  gap: var(--space-3);
-}
-
-.linkButton {
-  background: none;
-  border: none;
-  color: var(--color-primary);
-  cursor: pointer;
-  font: inherit;
-  padding: 0;
-}
-
 .main {
   flex: 1;
   width: 100%;
-  max-width: 1100px;
+  min-width: 0;
+  max-width: 72rem;
   margin: 0 auto;
-  padding: var(--space-4);
+  /* Compacto: 16 px de margen y espacio para la navigation bar inferior + área segura */
+  padding: var(--space-4) max(var(--space-4), env(safe-area-inset-right))
+    calc(var(--md-nav-bar-height) + env(safe-area-inset-bottom) + var(--space-6))
+    max(var(--space-4), env(safe-area-inset-left));
+}
+.main:focus {
+  outline: none;
 }
 
-.footer {
-  padding: var(--space-3) var(--space-4);
-  font-size: 0.875rem;
-  color: var(--color-muted);
-  border-top: 1px solid var(--color-border);
-  text-align: center;
+/* Mediano (600-839): rail a la izquierda, márgenes de 24 px */
+@media (min-width: 600px) {
+  .shell {
+    padding-inline-start: var(--md-nav-rail-width);
+  }
+  .main {
+    padding: var(--space-6) max(var(--space-6), env(safe-area-inset-right)) calc(var(--space-8) + env(safe-area-inset-bottom))
+      var(--space-6);
+  }
+}
+/* Expandido (>= 840): más aire */
+@media (min-width: 840px) {
+  .main {
+    padding-inline: var(--space-8);
+  }
 }

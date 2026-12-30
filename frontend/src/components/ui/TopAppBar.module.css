@@ -20,6 +20,9 @@
   text-overflow: ellipsis;
 }
 .title a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
   color: inherit;
   text-decoration: none;
 }

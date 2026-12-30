@@ -46,8 +46,8 @@
   background: var(--attendance-excused-bg);
   color: var(--attendance-excused-fg);
 }
-@media (pointer: coarse) {
+@media (pointer: coarse), (max-width: 599.98px) {
   .action {
-    min-height: 40px;
+    min-height: 48px;
   }
 }

@@ -1,10 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import { useMutation } from '@tanstack/react-query';
 import { ApiError, apiClient } from '../api/apiClient';
 import type { QrTicket } from '../api/types';
-import { ConfirmDialog } from '../components/ConfirmDialog';
 import { ErrorMessage } from '../components/ErrorMessage';
+import { Button, ButtonLink } from '../components/ui/Button';
+import { Card } from '../components/ui/Card';
+import { Dialog } from '../components/ui/Dialog';
+import { Loading } from '../components/ui/Progress';
+import styles from './LiveSessionPage.module.css';
 
 export const QR_REFRESH_MS = 25_000;
 
@@ -116,66 +120,103 @@ export default function LiveSessionPage() {
 
   if (ended) {
     return (
-      <section aria-label="Sesión en vivo">
-        <h1>La sesión terminó</h1>
-        <p>Ya no se aceptan registros de asistencia para esta sesión.</p>
-        <Link to={`/groups/${gid}`}>Volver al grupo</Link>
+      <section aria-label="Sesión en vivo" className="page page-narrow">
+        <Card variant="elevated" className="stack">
+          <h1>La sesión terminó</h1>
+          <p>Ya no se aceptan registros de asistencia para esta sesión.</p>
+          <div className="actions actions--inline">
+            <ButtonLink to={`/groups/${gid}`} icon="arrowBack">
+              Volver al grupo
+            </ButtonLink>
+          </div>
+        </Card>
       </section>
     );
   }
 
   return (
-    <section aria-label="Sesión en vivo">
+    <section aria-label="Sesión en vivo" className="page">
       <h1>Sesión en vivo</h1>
       <ErrorMessage error={error} />
       {!ticket ? (
-        !error && <p className="muted">Cargando código QR…</p>
+        !error && <Loading>Cargando código QR…</Loading>
       ) : (
-        <>
-          <div
-            ref={qrRef}
-            style={{ textAlign: 'center', background: '#fff', padding: 'var(--space-4)' }}
-          >
+        <div className={styles.layout}>
+          {/* El QR siempre va sobre fondo blanco (aun en modo oscuro) para que escanee bien. */}
+          <div ref={qrRef} className={styles.qrFrame}>
             <img
               src={`data:image/png;base64,${ticket.pngBase64}`}
               alt="Código QR de asistencia"
-              style={{ width: 'min(80vh, 90vw)', maxWidth: '100%', imageRendering: 'pixelated' }}
+              className={styles.qr}
             />
-            <p style={{ wordBreak: 'break-all' }}>{ticket.url}</p>
+            <p className={styles.url}>{ticket.url}</p>
           </div>
-          <button type="button" onClick={toggleFullscreen}>
-            Pantalla completa
-          </button>
-          <p>
-            Tiempo restante: <strong data-testid="countdown">{formatRemaining(remainingMs ?? 0)}</strong>
-          </p>
-          <p>
-            Asistentes registrados: <strong data-testid="attendees">{ticket.attendeeCount}</strong>
-          </p>
-          <p>
-            Intentos bloqueados: <strong data-testid="blocked">{ticket.blockedAttempts}</strong>
-            <br />
-            <span className="muted">
-              Registros rechazados porque el dispositivo ya había registrado a otra matrícula en esta
-              sesión.
-            </span>
-          </p>
-        </>
+
+          <div className={styles.side}>
+            <Card variant="elevated" className={styles.timer}>
+              <span className="md-label-large muted">Tiempo restante</span>
+              <strong data-testid="countdown" className={styles.countdown}>
+                {formatRemaining(remainingMs ?? 0)}
+              </strong>
+            </Card>
+            <div className={styles.metrics}>
+              <Card variant="filled" className={styles.metric}>
+                <span className="md-label-large muted">Asistentes registrados</span>
+                <strong data-testid="attendees" className={styles.number}>
+                  {ticket.attendeeCount}
+                </strong>
+              </Card>
+              <Card variant="filled" className={styles.metric}>
+                <span className="md-label-large muted">Intentos bloqueados</span>
+                <strong data-testid="blocked" className={styles.number}>
+                  {ticket.blockedAttempts}
+                </strong>
+              </Card>
+            </div>
+            <p className="muted md-body-small">
+              Intentos bloqueados: registros rechazados porque el dispositivo ya había registrado a
+              otra matrícula en esta sesión.
+            </p>
+            <div className="actions">
+              <Button variant="tonal" icon="fullscreen" onClick={toggleFullscreen}>
+                Pantalla completa
+              </Button>
+              <Button
+                variant="outlined"
+                danger
+                onClick={() => setConfirming(true)}
+                disabled={close.isPending}
+              >
+                Cerrar sesión de clase
+              </Button>
+            </div>
+          </div>
+        </div>
       )}
-      <button type="button" onClick={() => setConfirming(true)} disabled={close.isPending}>
-        Cerrar sesión de clase
-      </button>
-      <ConfirmDialog
+      {!ticket && (
+        <div className="actions actions--inline">
+          <Button
+            variant="outlined"
+            danger
+            onClick={() => setConfirming(true)}
+            disabled={close.isPending}
+          >
+            Cerrar sesión de clase
+          </Button>
+        </div>
+      )}
+      <Dialog
         open={confirming}
         title="¿Cerrar la sesión de clase?"
         confirmLabel="Cerrar sesión"
+        destructive
         busy={close.isPending}
         onCancel={() => setConfirming(false)}
         onConfirm={() => close.mutate()}
       >
         <p>El código QR dejará de aceptar registros de inmediato.</p>
         <ErrorMessage error={close.error} />
-      </ConfirmDialog>
+      </Dialog>
     </section>
   );
 }

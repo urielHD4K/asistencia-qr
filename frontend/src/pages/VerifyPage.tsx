@@ -1,6 +1,10 @@
 import { useState, type FormEvent } from 'react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { authErrorMessage } from '../auth/adapter';
+import { Banner } from '../components/ui/Banner';
+import { Button } from '../components/ui/Button';
+import { Card } from '../components/ui/Card';
+import { TextField } from '../components/ui/TextField';
 import { useAuth } from '../hooks/useAuth';
 
 export default function VerifyPage() {
@@ -48,44 +52,42 @@ export default function VerifyPage() {
   }
 
   return (
-    <section aria-labelledby="verify-title">
-      <h1 id="verify-title">Verificar cuenta</h1>
-      <p>Ingresa el código que enviamos a tu correo.</p>
-      <form onSubmit={onSubmit} noValidate>
-        <p>
-          <label htmlFor="verify-email">Correo</label>
-          <input
-            id="verify-email"
+    <section aria-labelledby="verify-title" className="page page-narrow">
+      <Card variant="elevated" className="stack">
+        <h1 id="verify-title">Verificar cuenta</h1>
+        <p className="muted">Ingresa el código que enviamos a tu correo.</p>
+        <form onSubmit={onSubmit} noValidate className="stack">
+          <TextField
+            label="Correo"
             type="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             required
             autoComplete="email"
           />
-        </p>
-        <p>
-          <label htmlFor="verify-code">Código de verificación</label>
-          <input
-            id="verify-code"
+          <TextField
+            label="Código de verificación"
             inputMode="numeric"
             value={code}
             onChange={(e) => setCode(e.target.value)}
             required
             autoComplete="one-time-code"
           />
+          <div aria-live="polite">{info && <Banner tone="success">{info}</Banner>}</div>
+          <div aria-live="assertive">{error && <Banner tone="error">{error}</Banner>}</div>
+          <div className="actions">
+            <Button type="submit" disabled={busy || !email.trim() || !code.trim()}>
+              Verificar
+            </Button>
+            <Button variant="outlined" onClick={onResend}>
+              Reenviar código
+            </Button>
+          </div>
+        </form>
+        <p>
+          <Link to="/login">Volver a iniciar sesión</Link>
         </p>
-        <div aria-live="polite">{info && <p role="status">{info}</p>}</div>
-        <div aria-live="assertive">{error && <p role="alert">{error}</p>}</div>
-        <button type="submit" disabled={busy || !email.trim() || !code.trim()}>
-          Verificar
-        </button>{' '}
-        <button type="button" onClick={onResend}>
-          Reenviar código
-        </button>
-      </form>
-      <p>
-        <Link to="/login">Volver a iniciar sesión</Link>
-      </p>
+      </Card>
     </section>
   );
 }

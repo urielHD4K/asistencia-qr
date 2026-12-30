@@ -1,4 +1,5 @@
 import { ApiError } from '../api/apiClient';
+import { Banner } from './ui/Banner';
 
 function errorText(error: unknown): string {
   if (error instanceof ApiError) return error.message;
@@ -8,9 +9,5 @@ function errorText(error: unknown): string {
 
 export function ErrorMessage({ error }: { error: unknown }) {
   if (!error) return null;
-  return (
-    <p role="alert" style={{ color: 'var(--color-danger)' }}>
-      {errorText(error)}
-    </p>
-  );
+  return <Banner tone="error">{errorText(error)}</Banner>;
 }

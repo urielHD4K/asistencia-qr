@@ -1,6 +1,11 @@
 import { useState, type FormEvent } from 'react';
 import { CSV_TEMPLATE, useCsvImport, validateCsvFile } from '../hooks/useStudents';
 import { ErrorMessage } from './ErrorMessage';
+import { Banner } from './ui/Banner';
+import { Button } from './ui/Button';
+import { Card } from './ui/Card';
+import { Table } from './ui/Table';
+import styles from './CsvImport.module.css';
 
 function downloadTemplate() {
   const blob = new Blob(['\uFEFF' + CSV_TEMPLATE], { type: 'text/csv;charset=utf-8' });
@@ -26,65 +31,75 @@ export function CsvImport({ gid }: { gid: string }) {
   };
 
   const result = importer.data;
+
   return (
-    <section aria-labelledby="csv-title" className="card" style={{ marginTop: 'var(--space-4)' }}>
+    <Card as="section" variant="elevated" aria-labelledby="csv-title" className="stack">
       <h2 id="csv-title">Importar alumnos desde CSV</h2>
       <p className="muted">
-        Encabezado <code>matricula,nombre,correo</code>, UTF-8, máximo 500 filas y 1 MB.{' '}
-        <button type="button" onClick={downloadTemplate}>
-          Descargar plantilla
-        </button>
+        Encabezado <code>matricula,nombre,correo</code>, UTF-8, máximo 500 filas y 1 MB.
       </p>
-      <form onSubmit={submit}>
-        <label htmlFor="csv-file">Archivo CSV</label>{' '}
-        <input
-          id="csv-file"
-          type="file"
-          accept=".csv,text/csv"
-          onChange={(e) => {
-            const f = e.target.files?.[0] ?? null;
-            setFile(f);
-            importer.reset();
-            setLocalError(f ? validateCsvFile(f) : null);
-          }}
-        />{' '}
-        <button type="submit" disabled={importer.isPending || !file || localError !== null}>
-          {importer.isPending ? 'Importando…' : 'Importar'}
-        </button>
+      <div className="actions actions--inline">
+        <Button variant="text" icon="download" onClick={downloadTemplate}>
+          Descargar plantilla
+        </Button>
+      </div>
+      <form onSubmit={submit} className="stack">
+        <div className={styles.file}>
+          <label htmlFor="csv-file" className={styles.fileLabel}>
+            Archivo CSV
+          </label>
+          <input
+            id="csv-file"
+            type="file"
+            accept=".csv,text/csv"
+            className={styles.input}
+            onChange={(e) => {
+              const f = e.target.files?.[0] ?? null;
+              setFile(f);
+              importer.reset();
+              setLocalError(f ? validateCsvFile(f) : null);
+            }}
+          />
+        </div>
+        <div className="actions actions--inline">
+          <Button
+            type="submit"
+            icon="upload"
+            disabled={importer.isPending || !file || localError !== null}
+          >
+            {importer.isPending ? 'Importando…' : 'Importar'}
+          </Button>
+        </div>
       </form>
-      {localError && (
-        <p role="alert" style={{ color: 'var(--color-danger)' }}>
-          {localError}
-        </p>
-      )}
+      {localError && <Banner tone="error">{localError}</Banner>}
       <ErrorMessage error={importer.error} />
       {result && (
-        <div aria-label="Resumen de importación">
+        <div aria-label="Resumen de importación" className="stack">
           <p>
             Inscritos: <strong>{result.enrolled}</strong> · Rechazados:{' '}
             <strong>{result.rejected}</strong>
           </p>
           {result.rejectedRows.length > 0 && (
-            <table>
+            <Table stack>
               <caption>Filas rechazadas</caption>
               <thead>
                 <tr>
-                  <th align="left">Línea</th>
-                  <th align="left">Motivo</th>
+                  <th>Línea</th>
+                  <th>Motivo</th>
                 </tr>
               </thead>
               <tbody>
                 {result.rejectedRows.map((r) => (
                   <tr key={r.line}>
-                    <td>{r.line}</td>
-                    <td>{r.reason}</td>
+                    <td data-label="Línea">{r.line}</td>
+                    <td data-label="Motivo">{r.reason}</td>
                   </tr>
                 ))}
               </tbody>
-            </table>
+            </Table>
           )}
         </div>
       )}
-    </section>
+    </Card>
   );
 }

@@ -1,33 +1,44 @@
 .page {
   max-width: 44rem;
+  min-width: 0;
   margin: 0 auto;
-  padding: 1rem;
-  line-height: 1.6;
-  font-size: 1rem;
+  padding: var(--space-4);
+  border-radius: var(--md-sys-shape-corner-large);
+  background: var(--md-sys-color-surface-container-low);
   overflow-wrap: anywhere;
 }
-
+@media (min-width: 600px) {
+  .page {
+    padding: var(--space-8);
+  }
+}
 .page h1 {
-  font-size: 1.6rem;
-  margin-bottom: 0.25rem;
+  margin-bottom: var(--space-1);
 }
-
 .page h2 {
-  font-size: 1.15rem;
-  margin-top: 1.5rem;
+  margin-top: var(--space-6);
+  margin-bottom: var(--space-2);
+  font: var(--md-sys-typescale-title-large);
+  color: var(--md-sys-color-primary);
 }
-
+.page p,
+.page li {
+  color: var(--md-sys-color-on-surface);
+}
+.page li + li {
+  margin-top: var(--space-2);
+}
 .page ul {
-  padding-left: 1.25rem;
+  padding-left: var(--space-5);
 }
-
 .updated {
-  color: #555;
-  font-size: 0.9rem;
+  margin-bottom: var(--space-4);
+  font: var(--md-sys-typescale-body-medium);
+  color: var(--md-sys-color-on-surface-variant) !important;
 }
-
 .note {
-  border-left: 4px solid #b26a00;
-  background: #fff8e1;
-  padding: 0.75rem 1rem;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--md-sys-shape-corner-medium);
+  background: var(--md-sys-color-tertiary-container);
+  color: var(--md-sys-color-on-tertiary-container) !important;
 }

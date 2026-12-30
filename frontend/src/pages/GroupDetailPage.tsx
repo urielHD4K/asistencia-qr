@@ -1,13 +1,19 @@
-import { useState, type FormEvent } from 'react';
+import { useCallback, useState, type FormEvent } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { ApiError } from '../api/apiClient';
 import type { AddStudentRequest, ClassSessionResponse, StudentResponse } from '../api/types';
-import { ConfirmDialog } from '../components/ConfirmDialog';
 import { CsvImport } from '../components/CsvImport';
 import { ErrorMessage } from '../components/ErrorMessage';
-import { FormField } from '../components/FormField';
 import { ReportDownload } from '../components/ReportDownload';
 import { SessionHistory } from '../components/SessionHistory';
+import { Banner } from '../components/ui/Banner';
+import { Button, ButtonLink } from '../components/ui/Button';
+import { Card } from '../components/ui/Card';
+import { Dialog } from '../components/ui/Dialog';
+import { Loading } from '../components/ui/Progress';
+import { Snackbar } from '../components/ui/Snackbar';
+import { Table } from '../components/ui/Table';
+import { TextField } from '../components/ui/TextField';
 import { findOpenSession, useGroup, useStartSession } from '../hooks/useGroups';
 import {
   useAddStudent,
@@ -15,6 +21,7 @@ import {
   useRemoveStudent,
   useStudents,
 } from '../hooks/useStudents';
+import styles from './GroupDetailPage.module.css';
 
 const collator = new Intl.Collator('es', { sensitivity: 'base' });
 
@@ -51,50 +58,56 @@ function StartSessionForm({ gid }: { gid: string }) {
 
   if (!open) {
     return (
-      <button type="button" onClick={() => setOpen(true)}>
+      <Button icon="play" onClick={() => setOpen(true)}>
         Iniciar clase
-      </button>
+      </Button>
     );
   }
+
   return (
-    <form onSubmit={submit} className="card" aria-label="Iniciar clase" noValidate>
-      <FormField
-        label="Duración (minutos, opcional)"
-        type="number"
-        min={1}
-        placeholder="5"
-        value={duration}
-        onChange={(e) => setDuration(e.target.value)}
-        error={apiErr?.fieldMessage('durationMinutes')}
-      />
-      <FormField
-        label="Umbral de retardo (minutos, opcional)"
-        type="number"
-        min={0}
-        placeholder="3"
-        value={threshold}
-        onChange={(e) => setThreshold(e.target.value)}
-        error={apiErr?.fieldMessage('lateThresholdMinutes')}
-      />
+    <Card as="form" variant="elevated" onSubmit={submit} aria-label="Iniciar clase" noValidate className={`stack ${styles.startForm}`}>
+      <h2>Iniciar clase</h2>
+      <div className="form-grid form-grid--2">
+        <TextField
+          label="Duración (minutos, opcional)"
+          type="number"
+          inputMode="numeric"
+          min={1}
+          placeholder="5"
+          value={duration}
+          onChange={(e) => setDuration(e.target.value)}
+          error={apiErr?.fieldMessage('durationMinutes')}
+        />
+        <TextField
+          label="Umbral de retardo (minutos, opcional)"
+          type="number"
+          inputMode="numeric"
+          min={0}
+          placeholder="3"
+          value={threshold}
+          onChange={(e) => setThreshold(e.target.value)}
+          error={apiErr?.fieldMessage('lateThresholdMinutes')}
+        />
+      </div>
       {apiErr?.status === 409 ? (
-        <p role="alert" style={{ color: 'var(--color-danger)' }}>
+        <Banner tone="error">
           Ya hay una sesión abierta para este grupo.{' '}
           {openSession && (
             <Link to={`/groups/${gid}/live/${openSession.id}`}>Ir a la sesión abierta</Link>
           )}
-        </p>
+        </Banner>
       ) : (
         !(apiErr && apiErr.fieldErrors.length > 0) && <ErrorMessage error={start.error} />
       )}
-      <div style={{ display: 'flex', gap: 'var(--space-2)' }}>
-        <button type="submit" disabled={start.isPending}>
+      <div className="actions actions--inline">
+        <Button type="submit" icon="play" disabled={start.isPending}>
           Iniciar
-        </button>
-        <button type="button" onClick={() => setOpen(false)}>
+        </Button>
+        <Button variant="outlined" onClick={() => setOpen(false)}>
           Cancelar
-        </button>
+        </Button>
       </div>
-    </form>
+    </Card>
   );
 }
 
@@ -111,6 +124,8 @@ function StudentsSection({ gid }: { gid: string }) {
     student: StudentResponse;
   } | null>(null);
   const [confirmText, setConfirmText] = useState('');
+  const [message, setMessage] = useState<string | null>(null);
+  const closeMessage = useCallback(() => setMessage(null), []);
   const apiErr = add.error instanceof ApiError ? add.error : undefined;
 
   const submit = (e: FormEvent) => {
@@ -121,7 +136,12 @@ function StudentsSection({ gid }: { gid: string }) {
         name: form.name.trim(),
         email: form.email.trim(),
       },
-      { onSuccess: () => setForm(EMPTY_STUDENT) },
+      {
+        onSuccess: () => {
+          setForm(EMPTY_STUDENT);
+          setMessage('Alumno agregado.');
+        },
+      },
     );
   };
 
@@ -135,41 +155,60 @@ function StudentsSection({ gid }: { gid: string }) {
   };
 
   return (
-    <section aria-labelledby="students-title" className="card" style={{ marginTop: 'var(--space-4)' }}>
+    <Card as="section" variant="elevated" aria-labelledby="students-title" className="stack">
       <h2 id="students-title">Alumnos</h2>
-      <form onSubmit={submit} aria-label="Agregar alumno" noValidate>
-        <FormField
-          label="Matrícula"
-          value={form.matricula}
-          onChange={(e) => setForm({ ...form, matricula: e.target.value })}
-          error={apiErr?.fieldMessage('matricula')}
-        />
-        <FormField
-          label="Nombre del alumno"
-          value={form.name}
-          onChange={(e) => setForm({ ...form, name: e.target.value })}
-          error={apiErr?.fieldMessage('name')}
-        />
-        <FormField
-          label="Correo"
-          type="email"
-          value={form.email}
-          onChange={(e) => setForm({ ...form, email: e.target.value })}
-          error={apiErr?.fieldMessage('email')}
-        />
+      <form onSubmit={submit} aria-label="Agregar alumno" noValidate className="stack">
+        <div className="form-grid form-grid--2">
+          <TextField
+            label="Matrícula"
+            autoCapitalize="characters"
+            value={form.matricula}
+            onChange={(e) => setForm({ ...form, matricula: e.target.value })}
+            error={apiErr?.fieldMessage('matricula')}
+          />
+          <TextField
+            label="Nombre del alumno"
+            autoComplete="off"
+            value={form.name}
+            onChange={(e) => setForm({ ...form, name: e.target.value })}
+            error={apiErr?.fieldMessage('name')}
+          />
+          <TextField
+            label="Correo"
+            type="email"
+            autoComplete="off"
+            value={form.email}
+            onChange={(e) => setForm({ ...form, email: e.target.value })}
+            error={apiErr?.fieldMessage('email')}
+          />
+        </div>
         {!(apiErr && apiErr.fieldErrors.length > 0) && <ErrorMessage error={add.error} />}
-        <button type="submit" disabled={add.isPending}>
-          Agregar alumno
-        </button>
+        <div className="actions actions--inline">
+          <Button type="submit" variant="tonal" icon="personAdd" disabled={add.isPending}>
+            Agregar alumno
+          </Button>
+        </div>
       </form>
 
-      <ConfirmDialog
+      <Dialog
         open={pending !== null}
         title={pending?.kind === 'anonymize' ? 'Eliminar datos del alumno' : 'Dar de baja'}
         confirmLabel={pending?.kind === 'anonymize' ? 'Eliminar datos' : 'Dar de baja'}
-        busy={action.isPending || (pending?.kind === 'anonymize' && confirmText !== pending.student.matricula)}
+        destructive
+        busy={
+          action.isPending ||
+          (pending?.kind === 'anonymize' && confirmText !== pending.student.matricula)
+        }
         onCancel={closeConfirm}
-        onConfirm={() => pending && action.mutate(pending.student.matricula, { onSuccess: closeConfirm })}
+        onConfirm={() =>
+          pending &&
+          action.mutate(pending.student.matricula, {
+            onSuccess: () => {
+              setMessage(pending.kind === 'anonymize' ? 'Datos eliminados.' : 'Alumno dado de baja.');
+              closeConfirm();
+            },
+          })
+        }
       >
         {pending?.kind === 'anonymize' ? (
           <>
@@ -178,8 +217,9 @@ function StudentsSection({ gid }: { gid: string }) {
               todos tus grupos. Escribe la matrícula <strong>{pending.student.matricula}</strong>{' '}
               para confirmar.
             </p>
-            <FormField
+            <TextField
               label="Matrícula a confirmar"
+              autoComplete="off"
               value={confirmText}
               onChange={(e) => setConfirmText(e.target.value.trim().toUpperCase())}
             />
@@ -188,41 +228,51 @@ function StudentsSection({ gid }: { gid: string }) {
           <p>{pending?.student.name} dejará de estar inscrito en este grupo.</p>
         )}
         <ErrorMessage error={action.error} />
-      </ConfirmDialog>
+      </Dialog>
 
-      {students.isPending && <p className="muted">Cargando alumnos…</p>}
+      {students.isPending && <Loading>Cargando alumnos…</Loading>}
       <ErrorMessage error={students.error} />
       {students.data && sorted.length === 0 && <p className="muted">Sin alumnos inscritos.</p>}
       {sorted.length > 0 && (
-        <table style={{ width: '100%', marginTop: 'var(--space-4)' }}>
+        <Table stack aria-label="Alumnos inscritos">
           <thead>
             <tr>
-              <th align="left">Matrícula</th>
-              <th align="left">Nombre</th>
-              <th align="left">Correo</th>
-              <th align="left">Acciones</th>
+              <th>Matrícula</th>
+              <th>Nombre</th>
+              <th>Correo</th>
+              <th>Acciones</th>
             </tr>
           </thead>
           <tbody>
             {sorted.map((s) => (
               <tr key={s.matricula}>
-                <td>{s.matricula}</td>
-                <td>{s.name}</td>
-                <td>{s.email}</td>
-                <td>
-                  <button type="button" onClick={() => setPending({ kind: 'remove', student: s })}>
-                    Dar de baja
-                  </button>{' '}
-                  <button type="button" onClick={() => setPending({ kind: 'anonymize', student: s })}>
-                    Eliminar datos
-                  </button>
+                <td data-label="Matrícula">{s.matricula}</td>
+                <td data-label="Nombre">{s.name}</td>
+                <td data-label="Correo">{s.email}</td>
+                <td data-actions>
+                  <div className="actions actions--inline">
+                    <Button
+                      variant="text"
+                      onClick={() => setPending({ kind: 'remove', student: s })}
+                    >
+                      Dar de baja
+                    </Button>
+                    <Button
+                      variant="text"
+                      danger
+                      onClick={() => setPending({ kind: 'anonymize', student: s })}
+                    >
+                      Eliminar datos
+                    </Button>
+                  </div>
                 </td>
               </tr>
             ))}
           </tbody>
-        </table>
+        </Table>
       )}
-    </section>
+      <Snackbar message={message} onClose={closeMessage} />
+    </Card>
   );
 }
 
@@ -231,29 +281,35 @@ export default function GroupDetailPage() {
   const group = useGroup(gid);
 
   return (
-    <div>
-      <p>
-        <Link to="/groups">← Mis grupos</Link>
-      </p>
-      {group.isPending && <p className="muted">Cargando grupo…</p>}
+    <div className="page">
+      <div>
+        <ButtonLink to="/groups" variant="text" icon="arrowBack">
+          Mis grupos
+        </ButtonLink>
+      </div>
+      {group.isPending && <Loading>Cargando grupo…</Loading>}
       <ErrorMessage error={group.error} />
       {group.data && (
-        <header>
-          <h1>{group.data.name}</h1>
+        <header className="page-header">
+          <h1 className="wrap-anywhere">{group.data.name}</h1>
           <p className="muted">
             {group.data.subject} · {group.data.period}
           </p>
         </header>
       )}
-      <div style={{ display: 'flex', gap: 'var(--space-2)', alignItems: 'flex-start' }}>
+      <div className={styles.toolbar}>
         <StartSessionForm gid={gid} />
-        <Link to={`/groups/${gid}/dashboard`}>Dashboard</Link>
+        <ButtonLink to={`/groups/${gid}/dashboard`} variant="tonal" icon="barChart">
+          Dashboard
+        </ButtonLink>
       </div>
       <StudentsSection gid={gid} />
-      <CsvImport gid={gid} />
+      <div className={styles.twoCol}>
+        <CsvImport gid={gid} />
+        <ReportDownload gid={gid} />
+      </div>
       <section id="sessions" aria-label="Historial de sesiones">
         <SessionHistory gid={gid} />
-        <ReportDownload gid={gid} />
       </section>
     </div>
   );

@@ -1,0 +1,27 @@
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+.startForm {
+  flex: 1 1 100%;
+  max-width: 40rem;
+}
+/* Compacto: las dos acciones principales a todo el ancho, al alcance del pulgar */
+@media (max-width: 599.98px) {
+  .toolbar > * {
+    flex: 1 1 100%;
+  }
+}
+.twoCol {
+  display: grid;
+  gap: var(--space-4);
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+}
+@media (min-width: 840px) {
+  .twoCol {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

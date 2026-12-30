@@ -1,0 +1,35 @@
+.file {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.fileLabel {
+  font: var(--md-sys-typescale-label-large);
+  color: var(--md-sys-color-on-surface-variant);
+}
+.input {
+  width: 100%;
+  min-width: 0;
+  padding: var(--space-2);
+  border: 1px dashed var(--md-sys-color-outline);
+  border-radius: var(--md-sys-shape-corner-small);
+  background: transparent;
+  color: var(--md-sys-color-on-surface);
+  font-size: 1rem;
+}
+.input::file-selector-button {
+  min-height: 40px;
+  margin-inline-end: var(--space-3);
+  padding: 0 var(--space-4);
+  border: 0;
+  border-radius: var(--md-sys-shape-corner-full);
+  background: var(--md-sys-color-secondary-container);
+  color: var(--md-sys-color-on-secondary-container);
+  font: var(--md-sys-typescale-label-large);
+  cursor: pointer;
+}
+@media (max-width: 599.98px) {
+  .input::file-selector-button {
+    min-height: 48px;
+  }
+}

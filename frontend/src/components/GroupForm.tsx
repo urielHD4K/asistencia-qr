@@ -1,7 +1,8 @@
 import { useState, type FormEvent } from 'react';
 import { ApiError } from '../api/apiClient';
 import type { GroupRequest } from '../api/types';
-import { FormField } from './FormField';
+import { TextField } from './ui/TextField';
+import { Button } from './ui/Button';
 import { ErrorMessage } from './ErrorMessage';
 
 interface Props {
@@ -20,6 +21,7 @@ export function GroupForm({ initial, submitLabel, busy, error, onSubmit, onCance
   const apiErr = error instanceof ApiError ? error : undefined;
   const set = (k: keyof GroupRequest) => (e: { target: { value: string } }) =>
     setValues((v) => ({ ...v, [k]: e.target.value }));
+
   const submit = (e: FormEvent) => {
     e.preventDefault();
     onSubmit({
@@ -28,36 +30,39 @@ export function GroupForm({ initial, submitLabel, busy, error, onSubmit, onCance
       period: values.period.trim(),
     });
   };
+
   return (
-    <form onSubmit={submit} noValidate>
-      <FormField
-        label="Nombre"
-        value={values.name}
-        onChange={set('name')}
-        error={apiErr?.fieldMessage('name')}
-      />
-      <FormField
-        label="Materia"
-        value={values.subject}
-        onChange={set('subject')}
-        error={apiErr?.fieldMessage('subject')}
-      />
-      <FormField
-        label="Periodo"
-        placeholder="2026-1"
-        value={values.period}
-        onChange={set('period')}
-        error={apiErr?.fieldMessage('period')}
-      />
+    <form onSubmit={submit} noValidate className="stack">
+      <div className="form-grid form-grid--2">
+        <TextField
+          label="Nombre"
+          value={values.name}
+          onChange={set('name')}
+          error={apiErr?.fieldMessage('name')}
+        />
+        <TextField
+          label="Materia"
+          value={values.subject}
+          onChange={set('subject')}
+          error={apiErr?.fieldMessage('subject')}
+        />
+        <TextField
+          label="Periodo"
+          placeholder="2026-1"
+          value={values.period}
+          onChange={set('period')}
+          error={apiErr?.fieldMessage('period')}
+        />
+      </div>
       {error != null && !(apiErr && apiErr.fieldErrors.length > 0) && <ErrorMessage error={error} />}
-      <div style={{ display: 'flex', gap: 'var(--space-2)' }}>
-        <button type="submit" disabled={busy}>
+      <div className="actions actions--inline">
+        <Button type="submit" disabled={busy}>
           {submitLabel}
-        </button>
+        </Button>
         {onCancel && (
-          <button type="button" onClick={onCancel}>
+          <Button variant="outlined" onClick={onCancel}>
             Cancelar
-          </button>
+          </Button>
         )}
       </div>
     </form>

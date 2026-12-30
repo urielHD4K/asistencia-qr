@@ -54,14 +54,14 @@ describe('GroupsPage', () => {
     });
     renderAt('/groups');
 
-    const row1 = (await screen.findByRole('link', { name: 'Redes' })).closest('tr')!;
-    expect(within(row1).getByText('Redes I')).toBeInTheDocument();
+    const row1 = (await screen.findByRole('link', { name: 'Redes' })).closest('li')!;
+    expect(within(row1).getByText(/Redes I/)).toBeInTheDocument();
     expect(within(row1).getByText(/92\.5 %/)).not.toHaveAttribute('data-low');
 
-    const row2 = screen.getByRole('link', { name: 'Bases' }).closest('tr')!;
+    const row2 = screen.getByRole('link', { name: 'Bases' }).closest('li')!;
     expect(within(row2).getByText(/60\.0 %/)).toHaveAttribute('data-low', 'true');
 
-    const row3 = screen.getByRole('link', { name: 'Nuevo' }).closest('tr')!;
+    const row3 = screen.getByRole('link', { name: 'Nuevo' }).closest('li')!;
     expect(within(row3).getByText('Sin sesiones registradas')).toBeInTheDocument();
   });
 

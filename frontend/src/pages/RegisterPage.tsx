@@ -3,6 +3,10 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { ApiError, apiClient } from '../api/apiClient';
 import type { AttendanceRegisteredResponse, PublicSessionInfo } from '../api/types';
 import { getDeviceId, readLastMatricula, saveLastMatricula } from './register/deviceId';
+import { Banner } from '../components/ui/Banner';
+import { Button } from '../components/ui/Button';
+import { Icon } from '../components/ui/Icon';
+import { TextField } from '../components/ui/TextField';
 import styles from './register/RegisterPage.module.css';
 
 const MATRICULA_RE = /^[A-Z0-9]{4,20}$/;
@@ -110,17 +114,15 @@ export default function RegisterPage() {
   let content;
   if (!token) {
     content = (
-      <p className={styles.error} role="alert">
+      <Banner tone="error">
         El enlace no es válido. Escanea el código QR que muestra tu profesor.
-      </p>
+      </Banner>
     );
   } else if (result) {
     const late = result.status === 'RETARDO';
     content = (
       <section className={late ? styles.confirmLate : styles.confirm} role="status">
-        <p className={styles.check} aria-hidden="true">
-          ✓
-        </p>
+        <Icon name={late ? 'warning' : 'checkCircle'} size={72} className={styles.check} />
         <h2>¡Asistencia registrada!</h2>
         <p className={styles.name}>{result.studentName}</p>
         <p className={styles.status}>{late ? 'RETARDO' : 'PRESENTE'}</p>
@@ -135,11 +137,7 @@ export default function RegisterPage() {
   } else if (session.kind === 'loading') {
     content = <p>Cargando…</p>;
   } else if (session.kind === 'error' && session.fatal) {
-    content = (
-      <p className={styles.error} role="alert">
-        {session.message}
-      </p>
-    );
+    content = <Banner tone="error">{session.message}</Banner>;
   } else {
     content = (
       <>
@@ -149,39 +147,26 @@ export default function RegisterPage() {
             <p>{remainingText(session.info.endsAt, now)}</p>
           </div>
         ) : (
-          <p className={styles.error} role="alert">
-            {session.message}
-          </p>
+          <Banner tone="error">{session.message}</Banner>
         )}
         <form onSubmit={onSubmit} noValidate className={styles.form}>
-          <label htmlFor="matricula">Matrícula</label>
-          <input
-            id="matricula"
+          <TextField
+            label="Matrícula"
             name="matricula"
-            className={styles.input}
             value={matricula}
             onChange={(e) => setMatricula(e.target.value.toUpperCase().replace(/\s/g, ''))}
             autoComplete="off"
             autoCapitalize="characters"
             spellCheck={false}
             maxLength={20}
-            aria-invalid={inputError ? true : undefined}
-            aria-describedby={inputError ? 'matricula-error' : undefined}
+            error={inputError ?? undefined}
+            style={{ textTransform: 'uppercase', letterSpacing: '0.08em', fontSize: '1.25rem' }}
           />
-          {inputError && (
-            <p id="matricula-error" className={styles.fieldError}>
-              {inputError}
-            </p>
-          )}
-          <button type="submit" className={styles.button} disabled={submitting}>
+          <Button type="submit" fullWidth disabled={submitting} className={styles.submit}>
             {submitting ? 'Registrando…' : 'Registrar asistencia'}
-          </button>
+          </Button>
         </form>
-        {submitError && (
-          <p className={styles.error} role="alert">
-            {submitError}
-          </p>
-        )}
+        {submitError && <Banner tone="error">{submitError}</Banner>}
       </>
     );
   }
@@ -190,10 +175,10 @@ export default function RegisterPage() {
     <main className={styles.page}>
       <h1 className={styles.title}>Registro de asistencia</h1>
       {!device.persisted && (
-        <p className={styles.warning}>
+        <Banner tone="warning">
           Tu navegador no permite guardar datos (¿modo privado?). Usa un navegador normal para
           registrar tu asistencia sin problemas.
-        </p>
+        </Banner>
       )}
       {content}
       <footer className={styles.footer}>

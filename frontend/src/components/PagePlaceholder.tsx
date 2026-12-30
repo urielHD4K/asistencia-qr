@@ -1,10 +1,11 @@
 import type { ReactNode } from 'react';
+import { Card } from './ui/Card';
 
 export function PagePlaceholder({ title, children }: { title: string; children?: ReactNode }) {
   return (
-    <section className="card">
+    <Card as="section" variant="outlined" className="stack">
       <h1>{title}</h1>
       {children ?? <p className="muted">Pantalla en construcción.</p>}
-    </section>
+    </Card>
   );
 }

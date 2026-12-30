@@ -1,10 +1,16 @@
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import { Link } from 'react-router-dom';
 import type { GroupResponse } from '../api/types';
-import { ConfirmDialog } from '../components/ConfirmDialog';
 import { ErrorMessage } from '../components/ErrorMessage';
 import { GroupForm } from '../components/GroupForm';
+import { Button } from '../components/ui/Button';
+import { Card } from '../components/ui/Card';
+import { Chip } from '../components/ui/Chip';
+import { Dialog } from '../components/ui/Dialog';
+import { Loading } from '../components/ui/Progress';
+import { Snackbar } from '../components/ui/Snackbar';
 import { useDeleteGroup, useGroups, useSaveGroup } from '../hooks/useGroups';
+import styles from './GroupsPage.module.css';
 
 export const LOW_ATTENDANCE = 80;
 
@@ -16,10 +22,10 @@ export function AttendanceBadge({ value }: { value?: number | null }) {
   return (
     <span
       data-low={low || undefined}
-      style={low ? { color: 'var(--color-danger)', fontWeight: 600 } : undefined}
+      className={low ? styles.percentLow : styles.percent}
       title={low ? 'Asistencia menor a 80 %' : undefined}
     >
-      {value.toFixed(1)} %{low && ' ⚠'}
+      {value.toFixed(1)} %
     </span>
   );
 }
@@ -30,6 +36,8 @@ export default function GroupsPage() {
   const del = useDeleteGroup();
   const [mode, setMode] = useState<'none' | 'create' | GroupResponse>('none');
   const [toDelete, setToDelete] = useState<GroupResponse | null>(null);
+  const [message, setMessage] = useState<string | null>(null);
+  const closeMessage = useCallback(() => setMessage(null), []);
 
   const closeForm = () => {
     setMode('none');
@@ -37,16 +45,23 @@ export default function GroupsPage() {
   };
 
   return (
-    <div>
-      <h1>Mis grupos</h1>
-      {mode === 'none' && (
-        <button type="button" onClick={() => setMode('create')}>
-          Nuevo grupo
-        </button>
-      )}
+    <div className="page">
+      <div className={`row row-between ${styles.header}`}>
+        <h1>Mis grupos</h1>
+        {mode === 'none' && (
+          <Button icon="add" onClick={() => setMode('create')}>
+            Nuevo grupo
+          </Button>
+        )}
+      </div>
+
       {mode !== 'none' && (
-        <section className="card" aria-label={mode === 'create' ? 'Nuevo grupo' : 'Editar grupo'}>
-          <h2>{mode === 'create' ? 'Nuevo grupo' : 'Editar grupo'}</h2>
+        <Card
+          as="section"
+          variant="elevated"
+          aria-label={mode === 'create' ? 'Nuevo grupo' : 'Editar grupo'}
+        >
+          <h2 className="card-title">{mode === 'create' ? 'Nuevo grupo' : 'Editar grupo'}</h2>
           <GroupForm
             key={mode === 'create' ? 'new' : mode.id}
             initial={mode === 'create' ? undefined : mode}
@@ -57,68 +72,89 @@ export default function GroupsPage() {
             onSubmit={(body) =>
               save.mutate(
                 { id: mode === 'create' ? undefined : mode.id, body },
-                { onSuccess: closeForm },
+                {
+                  onSuccess: () => {
+                    closeForm();
+                    setMessage('Grupo guardado.');
+                  },
+                },
               )
             }
           />
-        </section>
+        </Card>
       )}
 
-      <ConfirmDialog
+      <Dialog
         open={toDelete !== null}
         title="Eliminar grupo"
         confirmLabel="Eliminar"
+        destructive
         busy={del.isPending}
         onCancel={() => setToDelete(null)}
-        onConfirm={() => toDelete && del.mutate(toDelete.id, { onSuccess: () => setToDelete(null) })}
+        onConfirm={() =>
+          toDelete &&
+          del.mutate(toDelete.id, {
+            onSuccess: () => {
+              setToDelete(null);
+              setMessage('Grupo eliminado.');
+            },
+          })
+        }
       >
         <p>
           Se eliminará «{toDelete?.name}» junto con sus inscripciones, sesiones y registros de
           asistencia. Esta acción no se puede deshacer.
         </p>
         <ErrorMessage error={del.error} />
-      </ConfirmDialog>
+      </Dialog>
 
-      {groups.isPending && <p className="muted">Cargando grupos…</p>}
+      {groups.isPending && <Loading>Cargando grupos…</Loading>}
       <ErrorMessage error={groups.error} />
       {groups.data && groups.data.length === 0 && (
         <p className="muted">Aún no tienes grupos. Crea el primero.</p>
       )}
+
       {groups.data && groups.data.length > 0 && (
-        <table style={{ width: '100%', marginTop: 'var(--space-4)' }}>
-          <thead>
-            <tr>
-              <th align="left">Nombre</th>
-              <th align="left">Materia</th>
-              <th align="left">Periodo</th>
-              <th align="left">Asistencia</th>
-              <th align="left">Acciones</th>
-            </tr>
-          </thead>
-          <tbody>
-            {groups.data.map((g) => (
-              <tr key={g.id}>
-                <td>
-                  <Link to={`/groups/${g.id}`}>{g.name}</Link>
-                </td>
-                <td>{g.subject}</td>
-                <td>{g.period}</td>
-                <td>
+        <ul className={styles.grid} aria-label="Grupos">
+          {groups.data.map((g) => {
+            const low = g.attendancePercentage != null && g.attendancePercentage < LOW_ATTENDANCE;
+            return (
+              <Card as="li" key={g.id} variant="elevated" className={styles.group}>
+                <div className={styles.top}>
+                  <div className={styles.titles}>
+                    <h2 className={styles.name}>
+                      <Link to={`/groups/${g.id}`} className={styles.link}>
+                        {g.name}
+                      </Link>
+                    </h2>
+                    <p className="muted wrap-anywhere">
+                      {g.subject} · {g.period}
+                    </p>
+                  </div>
+                  {low && (
+                    <Chip variant="status" tone="error" icon="warning">
+                      En riesgo
+                    </Chip>
+                  )}
+                </div>
+                <div className={styles.metric}>
+                  <span className="md-label-medium muted">Asistencia</span>
                   <AttendanceBadge value={g.attendancePercentage} />
-                </td>
-                <td>
-                  <button type="button" onClick={() => setMode(g)}>
+                </div>
+                <div className={`actions actions--inline ${styles.actions}`}>
+                  <Button variant="text" icon="edit" onClick={() => setMode(g)}>
                     Editar
-                  </button>{' '}
-                  <button type="button" onClick={() => setToDelete(g)}>
+                  </Button>
+                  <Button variant="text" danger icon="delete" onClick={() => setToDelete(g)}>
                     Eliminar
-                  </button>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+                  </Button>
+                </div>
+              </Card>
+            );
+          })}
+        </ul>
       )}
+      <Snackbar message={message} onClose={closeMessage} />
     </div>
   );
 }

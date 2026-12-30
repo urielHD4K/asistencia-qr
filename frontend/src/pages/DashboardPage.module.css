@@ -1,0 +1,122 @@
+.metrics {
+  display: grid;
+  gap: var(--space-3);
+  grid-template-columns: minmax(0, 1fr);
+}
+@media (min-width: 600px) {
+  .metrics {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-4);
+  }
+}
+.metric {
+  min-width: 0;
+}
+.metricBody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+/* En compacto cada métrica es una fila: etiqueta a la izquierda, valor a la derecha */
+@media (max-width: 599.98px) {
+  .metricBody {
+    flex-direction: row;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-3);
+  }
+}
+.metricValue,
+.metricLow {
+  font: var(--md-sys-typescale-headline-medium);
+}
+.metricValue {
+  color: var(--md-sys-color-primary);
+}
+.metricLow {
+  color: var(--md-sys-color-error);
+}
+
+.sortChips {
+  display: none;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+@media (max-width: 599.98px) {
+  .sortChips {
+    display: flex;
+  }
+}
+
+.percent {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  font-weight: 600;
+}
+.lowTag {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-weight: 500;
+}
+
+.chart {
+  width: 100%;
+  min-width: 0;
+}
+
+/* Compacto: cada alumno es una tarjeta con nombre, % y los cuatro conteos en una fila */
+@media (max-width: 599.98px) {
+  .table tr {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-1) var(--space-2);
+  }
+  .table tr td {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0;
+    padding: var(--space-1) 0;
+    text-align: start;
+  }
+  .table tr td::before {
+    max-width: none;
+    font: var(--md-sys-typescale-label-small);
+  }
+  .table .cName,
+  .table .cMat,
+  .table .cPercent,
+  .table .cSessions {
+    grid-column: 1 / -1;
+  }
+  .table .cName {
+    order: 1;
+    font: var(--md-sys-typescale-title-medium);
+  }
+  .table .cName::before,
+  .table .cMat::before {
+    display: none;
+  }
+  .table .cMat {
+    order: 2;
+    font: var(--md-sys-typescale-body-small);
+    opacity: 0.85;
+  }
+  .table .cPercent {
+    order: 3;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .table .cCount {
+    order: 4;
+  }
+  .table .cSessions {
+    order: 5;
+    flex-direction: row;
+    justify-content: space-between;
+  }
+}
