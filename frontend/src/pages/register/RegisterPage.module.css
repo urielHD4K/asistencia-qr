@@ -22,7 +22,7 @@
 }
 .group h2 {
   font: var(--md-sys-typescale-title-large);
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 .group p {
   color: var(--md-sys-color-on-surface-variant);
@@ -63,7 +63,7 @@
 }
 .name {
   font: var(--md-sys-typescale-title-large);
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 .status {
   font: var(--md-sys-typescale-display-small);

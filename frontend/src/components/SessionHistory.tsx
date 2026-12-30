@@ -73,6 +73,11 @@ function AttendanceRow({
       </td>
       <td data-label="Nombre" className={styles.cName}>
         {entry.name}
+        {entry.manual && (
+          <small className={`muted ${styles.manual}`} title="Corregido manualmente">
+            (corrección manual)
+          </small>
+        )}
       </td>
       <td data-label="Estado" className={styles.cState}>
         <span className="row">
@@ -82,11 +87,6 @@ function AttendanceRow({
             <Chip variant="status" tone={STATUS_TONES[entry.status]}>
               {STATUS_LABELS[entry.status]}
             </Chip>
-          )}
-          {entry.manual && (
-            <span className="muted" title="Corregido manualmente">
-              (corrección manual)
-            </span>
           )}
         </span>
       </td>

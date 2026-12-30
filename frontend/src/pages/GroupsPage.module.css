@@ -50,7 +50,7 @@
 }
 .name {
   font: var(--md-sys-typescale-title-large);
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 /* Toda la tarjeta es el área táctil del enlace; las acciones quedan por encima. */
 .link {

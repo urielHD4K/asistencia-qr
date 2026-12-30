@@ -5,7 +5,7 @@
   padding: var(--space-4);
   border-radius: var(--md-sys-shape-corner-large);
   background: var(--md-sys-color-surface-container-low);
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 @media (min-width: 600px) {
   .page {

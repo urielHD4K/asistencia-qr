@@ -1,52 +1,73 @@
 /*
- * Compacto: cada alumno ocupa dos líneas.
- *   1) nombre ............................ chip de estado
- *   2) matrícula · hora .................. selector de corrección
+ * Compact: each student takes up to three lines.
+ *   1) name, full width (wraps by words) + small "manual correction" note
+ *   2) enrollment id . time (nowrap) ........ status chip
+ *   3) correction select, full width
  */
 @media (max-width: 599.98px) {
   .table tr {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr) auto;
     grid-template-areas:
-      'name name state'
-      'mat time fix';
+      'name name name'
+      'mat time state'
+      'fix fix fix';
     align-items: center;
-    gap: 0 var(--space-3);
+    gap: var(--space-1) var(--space-2);
     margin-bottom: var(--space-2);
     padding: var(--space-2) var(--space-3);
   }
+
   .table tr td {
     display: block;
+    min-width: 0;
     padding: 0;
     text-align: start;
+    overflow-wrap: break-word;
+    word-break: normal;
   }
+
   .table tr td::before {
     display: none;
   }
+
   .table .cName {
     grid-area: name;
     font: var(--md-sys-typescale-title-small);
   }
+
+  .table .manual {
+    display: block;
+    font: var(--md-sys-typescale-body-small);
+  }
+
   .table .cState {
     grid-area: state;
     justify-self: end;
   }
+
+  .table .cMat,
+  .table .cTime {
+    font: var(--md-sys-typescale-body-small);
+    color: var(--md-sys-color-on-surface-variant);
+    white-space: nowrap;
+  }
+
   .table .cMat {
     grid-area: mat;
-    font: var(--md-sys-typescale-body-small);
-    color: var(--md-sys-color-on-surface-variant);
   }
+
   .table .cTime {
     grid-area: time;
-    font: var(--md-sys-typescale-body-small);
-    color: var(--md-sys-color-on-surface-variant);
   }
+
   .table .cTime::before {
-    content: '· ';
+    content: '\00b7  ';
     display: inline;
+    white-space: pre;
   }
+
   .table .cFix {
     grid-area: fix;
-    min-width: 9rem;
   }
 }

@@ -29,7 +29,7 @@
   margin: 0;
   font: var(--md-sys-typescale-body-small);
   color: #46464f;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
   text-align: center;
 }
 .side {

@@ -244,7 +244,7 @@ function StudentsSection({ gid }: { gid: string }) {
               key={s.matricula}
               dense
               headline={s.name}
-              supporting={`${s.matricula} · ${s.email}`}
+              supporting={<>{s.matricula} · <span className="wrap-anywhere">{s.email}</span></>}
               trailing={
                 <Menu
                   label={`Acciones de ${s.name}`}
@@ -277,7 +277,7 @@ function StudentsSection({ gid }: { gid: string }) {
               <tr key={s.matricula}>
                 <td data-label="Matrícula">{s.matricula}</td>
                 <td data-label="Nombre">{s.name}</td>
-                <td data-label="Correo">{s.email}</td>
+                <td data-label="Correo" className="wrap-anywhere">{s.email}</td>
                 <td data-actions>
                   <div className="actions actions--inline">
                     <Button

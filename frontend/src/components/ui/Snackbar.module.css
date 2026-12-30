@@ -27,7 +27,7 @@
   flex: 1;
   min-width: 0;
   padding-block: var(--space-2);
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 .snackbar .action {
   --btn-fg: var(--md-sys-color-inverse-primary);

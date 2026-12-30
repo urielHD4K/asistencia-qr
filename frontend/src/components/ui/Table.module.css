@@ -89,7 +89,7 @@
     padding: var(--space-2) 0;
     border: 0;
     text-align: end;
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
   }
   .stack td::before {
     content: attr(data-label);
