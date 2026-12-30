@@ -11,6 +11,9 @@
       </fieldNames>
       <includeMdcKeyName>requestId</includeMdcKeyName>
       <includeMdcKeyName>path</includeMdcKeyName>
+      <jsonGeneratorDecorator class="net.logstash.logback.mask.MaskingJsonGeneratorDecorator">
+        <valueMasker class="com.urielhernandez.asistenciaqr.util.SensitiveDataMasker"/>
+      </jsonGeneratorDecorator>
     </encoder>
   </appender>
 
