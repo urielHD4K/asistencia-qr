@@ -7,3 +7,13 @@ spring:
 server:
   servlet:
     context-path: /
+
+app:
+  aws:
+    region: ${AWS_REGION:us-east-1}
+    dynamodb:
+      endpoint: ${DYNAMODB_ENDPOINT:}
+    s3:
+      endpoint: ${S3_ENDPOINT:}
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:}
