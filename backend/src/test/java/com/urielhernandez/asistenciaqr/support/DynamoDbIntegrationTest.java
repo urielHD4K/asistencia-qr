@@ -1,5 +1,6 @@
 package com.urielhernandez.asistenciaqr.support;
 
+import com.urielhernandez.asistenciaqr.repository.AttendanceRepository;
 import com.urielhernandez.asistenciaqr.repository.EnrollmentRepository;
 import com.urielhernandez.asistenciaqr.repository.GroupRepository;
 import com.urielhernandez.asistenciaqr.repository.StudentRepository;
@@ -111,6 +112,37 @@ public abstract class DynamoDbIntegrationTest {
    */
   protected EnrollmentRepository enrollmentRepository() {
     return new EnrollmentRepository(tables, studentRepository());
+  }
+
+  /**
+   * Repositorio de límites por IP sobre la tabla de la prueba.
+   *
+   * @return repositorio nuevo
+   */
+  protected com.urielhernandez.asistenciaqr.repository.RateLimitRepository rateLimitRepository() {
+    return new com.urielhernandez.asistenciaqr.repository.RateLimitRepository(
+        DYNAMO_CLIENT, tableName);
+  }
+
+  /**
+   * Repositorio de asistencia sobre la tabla de la prueba.
+   *
+   * @return repositorio nuevo
+   */
+  protected AttendanceRepository attendanceRepository() {
+    return new AttendanceRepository(tables, DYNAMO_CLIENT);
+  }
+
+  /**
+   * Repositorio de sesiones sobre la tabla de la prueba.
+   *
+   * @param clock reloj que decide qué sesiones están cerradas
+   * @return repositorio nuevo
+   */
+  protected com.urielhernandez.asistenciaqr.repository.ClassSessionRepository
+      classSessionRepository(java.time.Clock clock) {
+    return new com.urielhernandez.asistenciaqr.repository.ClassSessionRepository(
+        tables, DYNAMO_CLIENT, clock);
   }
 
   /**
