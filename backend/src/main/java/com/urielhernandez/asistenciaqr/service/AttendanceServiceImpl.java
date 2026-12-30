@@ -82,7 +82,13 @@ public class AttendanceServiceImpl implements AttendanceService {
             .orElseThrow(QrTokenExpiredException::new);
     AttendanceRecord saved =
         new AttendanceRecord(
-            session.id(), session.groupId(), normalized, session.startedAt(), status, now, false,
+            session.id(),
+            session.groupId(),
+            normalized,
+            session.startedAt(),
+            status,
+            now,
+            false,
             now);
     try {
       attendance.register(saved, deviceId, session.endsAt());

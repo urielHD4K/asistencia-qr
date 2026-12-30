@@ -16,7 +16,7 @@ import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 
-/** Validates: Requirements 9.2 */
+/** Pruebas del PDF. Validates: Requirements 9.2. */
 class PdfReportWriterTest {
 
   private final PdfReportWriter writer = new PdfReportWriter();

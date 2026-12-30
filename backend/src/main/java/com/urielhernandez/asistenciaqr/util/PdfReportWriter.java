@@ -25,9 +25,9 @@ import java.util.Objects;
  *
  * <p>Página carta horizontal con título, encabezado (grupo, materia, periodo, rango, generado),
  * tabla por alumno con las columnas de {@link XlsxReportWriter#SUMMARY_COLUMNS} y una fila final
- * con el porcentaje del grupo. Usa Helvetica con codificación Cp1252 para acentos y ñ. Los
- * alumnos con porcentaje menor a {@value #LOW_THRESHOLD} se resaltan en rojo. Los textos de rango
- * y fechas se delegan en {@link XlsxReportWriter} para que ambos formatos coincidan.
+ * con el porcentaje del grupo. Usa Helvetica con codificación Cp1252 para acentos y ñ. Los alumnos
+ * con porcentaje menor a {@value #LOW_THRESHOLD} se resaltan en rojo. Los textos de rango y fechas
+ * se delegan en {@link XlsxReportWriter} para que ambos formatos coincidan.
  */
 public final class PdfReportWriter {
 
@@ -73,9 +73,9 @@ public final class PdfReportWriter {
       PdfWriter.getInstance(doc, out);
       doc.open();
       Font title = font(Font.BOLD, TITLE_SIZE, Color.BLACK);
-      Font bold = font(Font.BOLD, BODY_SIZE, Color.BLACK);
+      final Font bold = font(Font.BOLD, BODY_SIZE, Color.BLACK);
       Font body = font(Font.NORMAL, BODY_SIZE, Color.BLACK);
-      Font low = font(Font.NORMAL, BODY_SIZE, LOW_COLOR);
+      final Font low = font(Font.NORMAL, BODY_SIZE, LOW_COLOR);
       doc.add(new Paragraph(TITLE, title));
       doc.add(new Paragraph("Grupo: " + data.groupName(), body));
       doc.add(new Paragraph("Materia: " + data.subject(), body));

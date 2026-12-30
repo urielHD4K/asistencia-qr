@@ -132,7 +132,10 @@ class AttendanceRegistrationPropertyTest {
         deviceRejections++;
         outcomes.add("DEVICE");
       } catch (ConflictException e) {
-        assertThat(acceptedMatriculas.contains(m) || Integer.valueOf(m).equals(acceptedByDevice.get(d))).isTrue();
+        assertThat(
+                acceptedMatriculas.contains(m)
+                    || Integer.valueOf(m).equals(acceptedByDevice.get(d)))
+            .isTrue();
         outcomes.add("CONFLICT");
       }
     }
@@ -169,12 +172,7 @@ class AttendanceRegistrationPropertyTest {
 
   private static AttendanceService service(InMemoryAttendanceStore store, Clock clock) {
     return new AttendanceServiceImpl(
-        ip -> { },
-        signer(clock),
-        store.sessions,
-        store.enrollments,
-        store.attendance,
-        clock);
+        ip -> {}, signer(clock), store.sessions, store.enrollments, store.attendance, clock);
   }
 
   private static final class MutableClock extends Clock {

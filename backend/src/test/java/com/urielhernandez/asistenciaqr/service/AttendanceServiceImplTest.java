@@ -102,8 +102,7 @@ class AttendanceServiceImplTest {
   void expiredTokenIsGone() {
     Instant now = START.plusSeconds(60);
     String token = tokenAt(now);
-    assertThatThrownBy(
-            () -> serviceAt(now.plusSeconds(31)).register(token, "A12345", DEVICE, IP))
+    assertThatThrownBy(() -> serviceAt(now.plusSeconds(31)).register(token, "A12345", DEVICE, IP))
         .isInstanceOf(QrTokenExpiredException.class);
     verifyNoInteractions(attendance);
   }
@@ -119,8 +118,7 @@ class AttendanceServiceImplTest {
   @Test
   void manuallyClosedSessionIsGone() {
     when(sessions.find(GID, START, SID))
-        .thenReturn(
-            Optional.of(new ClassSession(SID, GID, "Cálculo A", START, 15, 5, START, 0)));
+        .thenReturn(Optional.of(new ClassSession(SID, GID, "Cálculo A", START, 15, 5, START, 0)));
     Instant now = START.plusSeconds(60);
     assertThatThrownBy(() -> serviceAt(now).register(tokenAt(now), "A12345", DEVICE, IP))
         .isInstanceOf(QrTokenExpiredException.class);
