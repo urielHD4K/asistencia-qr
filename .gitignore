@@ -19,3 +19,6 @@ buildNumber.properties
 # jqwik
 backend/.jqwik-database
 .jqwik-database
+
+# SAM build output
+.aws-sam/

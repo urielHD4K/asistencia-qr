@@ -229,6 +229,122 @@ Resources:
   # -------------------------------------------------------------------------
   # Backend: Lambda function, SnapStart, IAM least privilege, SSM key (task 18.3)
   # -------------------------------------------------------------------------
+  # Build: the code is the shaded jar produced by Maven, not built by SAM.
+  #   cd backend; mvn -B -DskipTests package   (creates target/*-lambda.jar)
+  #   sam build -t infra/template.yaml          (copies the jar into .aws-sam/)
+  # This avoids SAM's Maven builder, which repackages differently and is
+  # fragile on Windows. The QR signing key is a SecureString created outside
+  # CloudFormation (CloudFormation cannot create SecureString parameters):
+  #   aws ssm put-parameter --type SecureString
+  #     --name /asistenciaqr/<env>/qr-signing-key --value <32+ random bytes>
+  # SnapStart: QrSigningKeyConfig reads the key during Spring init, so it is
+  # captured in the snapshot. That is intended: the key is static per version;
+  # rotating it requires publishing a new version (a new deployment).
+  ApiFunctionLogGroup:
+    Type: AWS::Logs::LogGroup
+    DeletionPolicy: Delete
+    UpdateReplacePolicy: Delete
+    Properties:
+      LogGroupName: !Sub /aws/lambda/asistenciaqr-${Environment}-api
+      RetentionInDays: 7
+
+  ApiFunctionRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal: { Service: lambda.amazonaws.com }
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: logs
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action: [logs:CreateLogStream, logs:PutLogEvents]
+                Resource: !Sub "${ApiFunctionLogGroup.Arn}"
+        - PolicyName: dynamodb
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action:
+                  - dynamodb:GetItem
+                  - dynamodb:PutItem
+                  - dynamodb:UpdateItem
+                  - dynamodb:DeleteItem
+                  - dynamodb:Query
+                  - dynamodb:BatchWriteItem
+                  - dynamodb:TransactWriteItems
+                  - dynamodb:ConditionCheckItem
+                Resource:
+                  - !GetAtt Table.Arn
+                  - !Sub "${Table.Arn}/index/*"
+        - PolicyName: s3-files
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action: [s3:PutObject, s3:GetObject, s3:DeleteObject]
+                Resource:
+                  - !Sub "${FilesBucket.Arn}/csv/*"
+                  - !Sub "${FilesBucket.Arn}/reports/*"
+        - PolicyName: qr-signing-key
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action: ssm:GetParameter
+                Resource: !Sub "arn:aws:ssm:${AWS::Region}:${AWS::AccountId}:parameter/asistenciaqr/${Environment}/qr-signing-key"
+              - Effect: Allow
+                Action: kms:Decrypt
+                Resource: !Sub "arn:aws:kms:${AWS::Region}:${AWS::AccountId}:key/*"
+                Condition:
+                  StringEquals:
+                    kms:ViaService: !Sub "ssm.${AWS::Region}.amazonaws.com"
+                  ForAnyValue:StringEquals:
+                    kms:ResourceAliases: alias/aws/ssm
+
+  ApiFunction:
+    Type: AWS::Serverless::Function
+    # The jar is already built by Maven; sam build only copies it.
+    Metadata:
+      SkipBuild: True
+    Properties:
+      FunctionName: !Sub asistenciaqr-${Environment}-api
+      CodeUri: ../backend/target/asistenciaqr-backend-0.1.0-SNAPSHOT-lambda.jar
+      Handler: com.urielhernandez.asistenciaqr.config.StreamLambdaHandler::handleRequest
+      Runtime: java21
+      Architectures: [arm64]
+      MemorySize: 1024
+      Timeout: 20
+      Role: !GetAtt ApiFunctionRole.Arn
+      SnapStart:
+        ApplyOn: PublishedVersions
+      AutoPublishAlias: live
+      LoggingConfig:
+        LogGroup: !Ref ApiFunctionLogGroup
+        LogFormat: Text # logback already writes JSON lines
+      Environment:
+        Variables:
+          SPRING_PROFILES_ACTIVE: aws
+          APP_DYNAMODB_TABLE: !Ref Table
+          APP_S3_BUCKET: !Ref FilesBucket
+          APP_S3_PUBLIC_ENDPOINT: ""
+          APP_QR_SIGNING_KEY_PARAMETER: !Sub /asistenciaqr/${Environment}/qr-signing-key
+          # Task 18.5: replace with !Sub "https://${Distribution.DomainName}"
+          # (plus the override when set).
+          APP_CORS_ALLOWED_ORIGINS: !If
+            - HasFrontendOrigin
+            - !Ref FrontendOriginOverride
+            - "https://REPLACE-IN-TASK-18.5.invalid"
+          APP_FRONTEND_BASE_URL: !If
+            - HasFrontendOrigin
+            - !Ref FrontendOriginOverride
+            - "https://REPLACE-IN-TASK-18.5.invalid"
+          JAVA_TOOL_OPTIONS: "-XX:+TieredCompilation -XX:TieredStopAtLevel=1"
 
   # -------------------------------------------------------------------------
   # Backend: HTTP API, JWT authorizer, throttling 20 rps / burst 50, CORS (task 18.4)
@@ -261,3 +377,9 @@ Outputs:
   UserPoolIssuer:
     Description: JWT issuer for the HTTP API authorizer (task 18.4).
     Value: !Sub "https://cognito-idp.${AWS::Region}.amazonaws.com/${UserPool}"
+  FunctionName:
+    Description: Backend Lambda function name.
+    Value: !Ref ApiFunction
+  FunctionAliasArn:
+    Description: ARN of the "live" alias (SnapStart published version).
+    Value: !Ref ApiFunctionAliasLive
