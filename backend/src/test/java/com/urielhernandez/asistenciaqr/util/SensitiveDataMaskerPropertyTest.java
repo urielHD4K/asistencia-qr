@@ -36,7 +36,8 @@ class SensitiveDataMaskerPropertyTest {
 
   @Provide
   Arbitrary<List<Piece>> messages() {
-    return Arbitraries.oneOf(filler(), filler(), email(), token(), device(), matricula())
+    return Arbitraries.oneOf(
+            filler(), filler(), email(), token(), device(), matricula(), ipv4(), ipv6())
         .list()
         .ofMinSize(1)
         .ofMaxSize(12);
@@ -68,6 +69,21 @@ class SensitiveDataMaskerPropertyTest {
   private Arbitrary<Piece> device() {
     return Arbitraries.randomValue(r -> new UUID(r.nextLong(), r.nextLong()).toString())
         .map(u -> new Piece(u, "[DEVICE]", u));
+  }
+
+  private Arbitrary<Piece> ipv4() {
+    Arbitrary<Integer> octet = Arbitraries.integers().between(0, 255);
+    return Combinators.combine(octet, octet, octet, octet)
+        .as((a, b, c, d) -> a + "." + b + "." + c + "." + d)
+        .map(ip -> new Piece(ip, "[IP]", ip));
+  }
+
+  private Arbitrary<Piece> ipv6() {
+    Arbitrary<String> group = Arbitraries.integers().between(0, 0xffff).map(Integer::toHexString);
+    Arbitrary<String> full = group.list().ofSize(8).map(g -> String.join(":", g));
+    Arbitrary<String> compressed = Combinators.combine(group, group).as((a, b) -> a + "::" + b);
+    return Arbitraries.oneOf(full, compressed, Arbitraries.just("::1"))
+        .map(ip -> new Piece(ip, "[IP]", ip));
   }
 
   private Arbitrary<Piece> matricula() {
