@@ -18,7 +18,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
 
-/** Alta, baja y anonimización con {@link StudentServiceImpl} real sobre DynamoDB Local. */
+/** Alta, baja y anonimizaciÃ³n con {@link StudentServiceImpl} real sobre DynamoDB Local. */
 class StudentServiceIntegrationTest extends DynamoDbIntegrationTest {
   private static final Instant NOW = Instant.parse("2026-01-10T15:00:00Z");
   private static final String T1 = "teacher-1";
@@ -32,9 +32,9 @@ class StudentServiceIntegrationTest extends DynamoDbIntegrationTest {
   @BeforeEach
   void setUp() {
     GroupRepository groups = groupRepository();
-    groups.create(new Group("G1", T1, "Cálculo", "Mate", "2026-1", NOW));
-    groups.create(new Group("G2", T1, "Álgebra", "Mate", "2026-1", NOW));
-    groups.create(new Group("G3", T2, "Física", "Ciencias", "2026-1", NOW));
+    groups.create(new Group("G1", T1, "CÃ¡lculo", "Mate", "2026-1", NOW));
+    groups.create(new Group("G2", T1, "Ãlgebra", "Mate", "2026-1", NOW));
+    groups.create(new Group("G3", T2, "FÃ­sica", "Ciencias", "2026-1", NOW));
     service =
         new StudentServiceImpl(
             groups, studentRepository(), enrollmentRepository(), Clock.fixed(NOW, ZoneOffset.UTC));
@@ -48,8 +48,8 @@ class StudentServiceIntegrationTest extends DynamoDbIntegrationTest {
     assertThat(studentRepository().findById(MAT)).contains(new Student(MAT, NAME, EMAIL, false));
     long profiles =
         scanAll().stream()
-            .filter(i -> s(i, "PK").equals("STUDENT#" + MAT))
-            .filter(i -> s(i, "SK").equals("PROFILE"))
+            .filter(i -> attr(i, "PK").equals("STUDENT#" + MAT))
+            .filter(i -> attr(i, "SK").equals("PROFILE"))
             .count();
     assertThat(profiles).isEqualTo(1);
   }
@@ -83,7 +83,8 @@ class StudentServiceIntegrationTest extends DynamoDbIntegrationTest {
 
     assertThat(service.list(T1, "G1")).isEmpty();
     assertThat(scanAll())
-        .anyMatch(i -> s(i, "PK").equals("SESSION#S1") && s(i, "SK").equals("STUDENT#" + MAT));
+        .anyMatch(
+            i -> attr(i, "PK").equals("SESSION#S1") && attr(i, "SK").equals("STUDENT#" + MAT));
     assertThatThrownBy(() -> service.remove(T1, "G1", MAT))
         .isInstanceOf(ResourceNotFoundException.class);
   }
@@ -120,7 +121,7 @@ class StudentServiceIntegrationTest extends DynamoDbIntegrationTest {
                           String text = String.valueOf(v.s());
                           assertThat(text).doesNotContain(NAME).doesNotContainIgnoringCase(EMAIL);
                         }));
-    assertThat(scanAll()).anyMatch(i -> s(i, "PK").equals("SESSION#S1"));
+    assertThat(scanAll()).anyMatch(i -> attr(i, "PK").equals("SESSION#S1"));
   }
 
   @Test
@@ -132,7 +133,7 @@ class StudentServiceIntegrationTest extends DynamoDbIntegrationTest {
     assertThat(studentRepository().findById(MAT)).contains(new Student(MAT, NAME, EMAIL, false));
   }
 
-  private static String s(Map<String, AttributeValue> item, String key) {
+  private static String attr(Map<String, AttributeValue> item, String key) {
     AttributeValue v = item.get(key);
     return v == null || v.s() == null ? "" : v.s();
   }
