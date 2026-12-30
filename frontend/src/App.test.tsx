@@ -2,10 +2,12 @@ import { render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { AppRoutes } from './App';
 import { AuthProvider } from './auth/AuthContext';
+import { localAdapter } from './auth/localAdapter';
+import { LOCAL_USER_KEY } from './api/apiClient';
 
 function renderAt(path: string) {
   return render(
-    <AuthProvider>
+    <AuthProvider adapter={localAdapter} authMode="local">
       <MemoryRouter initialEntries={[path]}>
         <AppRoutes />
       </MemoryRouter>
@@ -14,9 +16,10 @@ function renderAt(path: string) {
 }
 
 describe('AppRoutes', () => {
-  it('renders the groups page inside the layout', () => {
+  it('renders the groups page inside the layout when signed in', async () => {
+    localStorage.setItem(LOCAL_USER_KEY, 'prof-1');
     renderAt('/groups');
-    expect(screen.getByRole('heading', { name: 'Mis grupos' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Mis grupos' })).toBeInTheDocument();
     expect(screen.getByText('AsistenciaQR')).toBeInTheDocument();
   });
 

@@ -169,10 +169,17 @@ export function createApiClient(opts: ApiClientOptions): ApiClient {
 
 export const LOCAL_USER_KEY = 'aqr.debugUser';
 
+type CredentialProvider = () => Promise<string | null>;
+let credentialProvider: CredentialProvider | null = null;
+
+/** Called by AuthProvider so the default client reads the token from the auth context. */
+export function setCredentialProvider(provider: CredentialProvider | null): void {
+  credentialProvider = provider;
+}
+
 /** Default client wired to the environment configuration. */
 export const apiClient: ApiClient = createApiClient({
   baseUrl: defaultConfig.apiUrl,
   authMode: defaultConfig.authMode,
-  getCredential: () =>
-    defaultConfig.authMode === 'local' ? localStorage.getItem(LOCAL_USER_KEY) : null,
+  getCredential: () => (credentialProvider ? credentialProvider() : null),
 });

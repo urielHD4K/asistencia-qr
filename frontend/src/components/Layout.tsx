@@ -1,9 +1,14 @@
-import { Link, Outlet } from 'react-router-dom';
+import { Link, Outlet, useNavigate } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
 import styles from './Layout.module.css';
 
 export function Layout() {
   const { user, signOut } = useAuth();
+  const navigate = useNavigate();
+  async function onSignOut() {
+    await signOut();
+    navigate('/login', { replace: true });
+  }
   return (
     <div className={styles.shell}>
       <header className={styles.header}>
@@ -12,7 +17,7 @@ export function Layout() {
         </Link>
         <nav className={styles.nav}>
           {user ? (
-            <button type="button" className={styles.linkButton} onClick={signOut}>
+            <button type="button" className={styles.linkButton} onClick={onSignOut}>
               Cerrar sesión
             </button>
           ) : (

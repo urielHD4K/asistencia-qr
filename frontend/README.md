@@ -18,7 +18,9 @@ React 19 + Vite + TypeScript. Copy `.env.example` to `.env.local` to override va
 
 ## Auth modes
 
-- `local`: `apiClient` sends `X-Debug-User` with the user stored in `localStorage` (`aqr.debugUser`).
-- `cognito`: `apiClient` sends `Authorization: Bearer <JWT>`. The Cognito IDs are public identifiers, not secrets.
+`AuthContext` (`src/auth/AuthContext.tsx`) exposes `user`, `status`, `signIn`, `signOut` and `getToken` through an `AuthAdapter` (`src/auth/adapter.ts`). It registers `getToken` with `apiClient` via `setCredentialProvider`. Protected routes use `RequireAuth` (redirects to `/login`); login goes to `/groups`; logout clears state and returns to `/login`.
+
+- `local`: `/login` asks for a "usuario de prueba" (no password) stored in `localStorage` (`aqr.debugUser`) and sent as `X-Debug-User`. `/signup` and `/verify` redirect to `/login`.
+- `cognito`: `src/auth/cognitoAdapter.ts` uses only `aws-amplify/auth` (signUp with `name` attribute and email as username, confirmSignUp, resendSignUpCode, signIn, signOut, fetchAuthSession), configured from `VITE_COGNITO_*`. It is loaded with a dynamic `import()`, so Amplify ends up in its own `cognitoAdapter-*.js` chunk and never in the entry or the public `/r` chunk. The API receives the **ID token** as `Authorization: Bearer <JWT>`: the HTTP API JWT authorizer checks `aud` against the app client id, and only Cognito ID tokens carry `aud` (access tokens carry `client_id`). Amplify refreshes expired tokens automatically. Wrong credentials and unknown emails show the same generic message.
 
 A 401 response calls `onUnauthorized` and dispatches the `aqr:unauthorized` window event, which signs the user out.
