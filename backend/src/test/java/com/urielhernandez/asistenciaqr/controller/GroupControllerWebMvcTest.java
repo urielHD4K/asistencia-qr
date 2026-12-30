@@ -1,5 +1,6 @@
 package com.urielhernandez.asistenciaqr.controller;
 
+import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.hasItem;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
@@ -12,6 +13,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -147,6 +149,14 @@ class GroupControllerWebMvcTest {
         .andExpect(status().isBadRequest())
         .andExpect(jsonPath("$.code").value("VALIDATION_ERROR"));
     verifyNoInteractions(groupService);
+  }
+
+  @Test
+  void accentedValidationMessageIsUtf8() throws Exception {
+    mvc.perform(get("/api/v1/groups/not-a-ulid").header(USER, TEACHER))
+        .andExpect(status().isBadRequest())
+        .andExpect(header().string("Content-Type", containsString("charset=UTF-8")))
+        .andExpect(content().string(containsString("Debe ser un ULID válido")));
   }
 
   @Test

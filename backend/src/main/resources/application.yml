@@ -6,6 +6,9 @@ spring:
 server:
   servlet:
     context-path: /
+    encoding:
+      charset: UTF-8
+      force-response: true
 app:
   aws:
     region: ${AWS_REGION:us-east-1}

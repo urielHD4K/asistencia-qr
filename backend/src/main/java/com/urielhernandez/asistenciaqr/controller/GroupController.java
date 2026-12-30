@@ -30,7 +30,7 @@ public class GroupController {
   /** Formato ULID de los identificadores de grupo. */
   static final String ULID = "^[0-7][0-9A-HJKMNP-TV-Z]{25}$";
 
-  private static final String ULID_MESSAGE = "Debe ser un ULID vÃ¡lido";
+  private static final String ULID_MESSAGE = "Debe ser un ULID válido";
 
   private final GroupService groupService;
   private final GroupMapper groupMapper;
@@ -41,7 +41,7 @@ public class GroupController {
    *
    * @param groupService casos de uso de grupos
    * @param dashboardService porcentajes de asistencia por grupo
-   * @param groupMapper conversiÃ³n DTO/dominio
+   * @param groupMapper conversión DTO/dominio
    */
   public GroupController(
       GroupService groupService, GroupMapper groupMapper, DashboardService dashboardService) {
