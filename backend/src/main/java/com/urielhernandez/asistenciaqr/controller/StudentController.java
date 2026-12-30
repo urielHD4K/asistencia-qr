@@ -1,6 +1,5 @@
 package com.urielhernandez.asistenciaqr.controller;
 
-import com.urielhernandez.asistenciaqr.config.CurrentTeacher;
 import com.urielhernandez.asistenciaqr.domain.Enrollment;
 import com.urielhernandez.asistenciaqr.dto.AddStudentRequest;
 import com.urielhernandez.asistenciaqr.dto.StudentResponse;

@@ -27,6 +27,8 @@ class ArchitectureTest {
               BASE + ".controller..",
               BASE + ".service..",
               BASE + ".dto..",
+              BASE + ".mapper..",
+              BASE + ".domain..",
               BASE + ".exception..",
               "java..",
               "jakarta.validation..",
