@@ -285,6 +285,36 @@
         </executions>
       </plugin>
 
+      <!-- Integration tests (*IntegrationTest.java) need Docker (Testcontainers) and run with
+           failsafe in the integration-test/verify phases; surefire excludes them, so unit tests
+           run without Docker. The suffix avoids "IT", which Checkstyle rejects.
+           Skip them with: mvn verify "-DskipITs" -->
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-surefire-plugin</artifactId>
+        <configuration>
+          <excludes>
+            <exclude>**/*IntegrationTest.java</exclude>
+          </excludes>
+        </configuration>
+      </plugin>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-failsafe-plugin</artifactId>
+        <configuration>
+          <includes>
+            <include>**/*IntegrationTest.java</include>
+          </includes>
+        </configuration>
+        <executions>
+          <execution>
+            <goals>
+              <goal>integration-test</goal>
+              <goal>verify</goal>
+            </goals>
+          </execution>
+        </executions>
+      </plugin>
       <!-- Fat jar for AWS Lambda (no Spring Boot repackage) -->
       <plugin>
         <groupId>org.apache.maven.plugins</groupId>
