@@ -343,10 +343,80 @@ Resources:
             - !Ref FrontendOriginOverride
             - !Sub "https://${Distribution.DomainName}"
           JAVA_TOOL_OPTIONS: "-XX:+TieredCompilation -XX:TieredStopAtLevel=1"
+      Events:
+        ApiV1:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref HttpApi
+            Path: /api/v1/{proxy+}
+            Method: ANY
+        ApiV1Public:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref HttpApi
+            Path: /api/v1/public/{proxy+}
+            Method: ANY
+            Auth:
+              Authorizer: NONE
 
   # -------------------------------------------------------------------------
   # Backend: HTTP API, JWT authorizer, throttling 20 rps / burst 50, CORS (task 18.4)
   # -------------------------------------------------------------------------
+  # Routes (attached through the function's Events):
+  #   ANY /api/v1/{proxy+}         -> CognitoJwt (DefaultAuthorizer)
+  #   ANY /api/v1/public/{proxy+}  -> no authorizer
+  # HTTP API picks the most specific (longest prefix) route, so public paths
+  # never reach the authorizer. With CorsConfiguration set, API Gateway answers
+  # OPTIONS preflights itself (no token, no Lambda invocation) and replaces any
+  # CORS headers returned by the integration, so Spring's CorsConfig does not
+  # produce duplicates; it stays for the local profile. The frontend sends the
+  # Cognito ID token, whose "aud" is the client id.
+  # Because ApiFunction uses AutoPublishAlias, SAM wires the integrations and
+  # invoke permissions to the "live" alias (the SnapStart published version).
+  HttpApiAccessLogGroup:
+    Type: AWS::Logs::LogGroup
+    DeletionPolicy: Delete
+    UpdateReplacePolicy: Delete
+    Properties:
+      LogGroupName: !Sub /aws/apigateway/asistenciaqr-${Environment}-http-api
+      RetentionInDays: 7
+
+  HttpApi:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      StageName: $default
+      Auth:
+        DefaultAuthorizer: CognitoJwt
+        Authorizers:
+          CognitoJwt:
+            IdentitySource: $request.header.Authorization
+            JwtConfiguration:
+              issuer: !Sub "https://cognito-idp.${AWS::Region}.amazonaws.com/${UserPool}"
+              audience:
+                - !Ref UserPoolClient
+      CorsConfiguration:
+        AllowOrigins: !If
+          - IsDev
+          - - !If
+              - HasFrontendOrigin
+              - !Ref FrontendOriginOverride
+              - !Sub "https://${Distribution.DomainName}"
+            - "http://localhost:5173"
+          - - !If
+              - HasFrontendOrigin
+              - !Ref FrontendOriginOverride
+              - !Sub "https://${Distribution.DomainName}"
+        AllowMethods: [GET, POST, PUT, DELETE, OPTIONS]
+        AllowHeaders: [authorization, content-type]
+        MaxAge: 600
+      DefaultRouteSettings:
+        ThrottlingRateLimit: 20
+        ThrottlingBurstLimit: 50
+      # No headers, query strings, user agent or claims: no personal data
+      # beyond the source IP needed to investigate abuse.
+      AccessLogSettings:
+        DestinationArn: !GetAtt HttpApiAccessLogGroup.Arn
+        Format: '{"requestId":"$context.requestId","ip":"$context.identity.sourceIp","routeKey":"$context.routeKey","status":"$context.status","latencyMs":"$context.responseLatency","integrationLatencyMs":"$context.integrationLatency"}'
 
   # -------------------------------------------------------------------------
   # Frontend: web bucket, CloudFront distribution with OAC (task 18.5)
@@ -382,8 +452,8 @@ Resources:
         SigningBehavior: always
         SigningProtocol: sigv4
 
-  # CSP notes: 'unsafe-inline' is allowed only in style-src (Vue/Vite inject
-  # inline styles). Scripts are restricted to 'self'. img-src allows data: for
+  # CSP notes: 'unsafe-inline' is allowed only in style-src (the React
+  # frontend uses inline styles, e.g. Recharts). Scripts are restricted to 'self'. img-src allows data: for
   # the QR image. connect-src allows the API Gateway and S3 endpoints of the
   # region (wildcards, see above) and Cognito for login.
   WebResponseHeadersPolicy:
@@ -597,6 +667,9 @@ Outputs:
   DistributionId:
     Description: CloudFront distribution ID (for invalidations).
     Value: !Ref Distribution
+  ApiUrl:
+    Description: HTTP API base URL (VITE_API_URL).
+    Value: !Sub "https://${HttpApi}.execute-api.${AWS::Region}.amazonaws.com"
   FrontendUrl:
     Description: Public URL of the frontend.
     Value: !Sub "https://${Distribution.DomainName}"

@@ -29,6 +29,24 @@ Objeto simple `{ "Clave": "valor" }`. Los scripts de despliegue lo convierten a 
 
 Consulta `template.yaml` para la lista vigente; pueden añadirse parámetros (por ejemplo de Cognito).
 
+## Salidas y variables del frontend
+
+Tras el despliegue, `aws cloudformation describe-stacks --stack-name <stack> --query "Stacks[0].Outputs"` muestra las salidas. Se copian a `frontend/.env.production` así:
+
+| Salida | Variable del frontend |
+|---|---|
+| `ApiUrl` | `VITE_API_URL` (sin barra final; el cliente añade `/api/v1/...`) |
+| `UserPoolId` | `VITE_COGNITO_USER_POOL_ID` |
+| `UserPoolClientId` | `VITE_COGNITO_CLIENT_ID` |
+
+Otras salidas: `UserPoolIssuer` (issuer del autorizador JWT), `FrontendUrl`, `FrontendBucketName`, `DistributionId`, `FilesBucketName`, `TableName`, `FunctionName`, `FunctionAliasArn`.
+
+## HTTP API
+
+- Autorizador JWT de Cognito por defecto en `ANY /api/v1/{proxy+}`; `ANY /api/v1/public/{proxy+}` no lleva autorizador (gana la ruta más específica). El frontend envía el ID token en `Authorization`.
+- CORS lo resuelve API Gateway (`CorsConfiguration`): responde los preflight `OPTIONS` sin token y sin invocar la Lambda, y reemplaza las cabeceras CORS de la respuesta, así que el `CorsConfig` de Spring no las duplica (se mantiene para el perfil `local`).
+- Límite de 20 peticiones/s con ráfaga de 50 en el stage `$default`. Logs de acceso JSON (requestId, ip, ruta, estado, latencia) con retención de 7 días.
+
 ## Secretos
 
 El repositorio no contiene secretos. La clave HMAC para firmar los QR vive en SSM Parameter Store (SecureString) y la crea `scripts/deploy` si no existe. Las credenciales de AWS vienen del perfil local o del entorno, nunca de estos archivos.
