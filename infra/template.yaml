@@ -161,6 +161,70 @@ Resources:
   # -------------------------------------------------------------------------
   # Auth: Cognito User Pool and client (task 18.2)
   # -------------------------------------------------------------------------
+  # Email is sent with the default Cognito sender (COGNITO_DEFAULT, no SES).
+  # It is free but limited by AWS to a low daily quota (about 50 emails/day
+  # per account and region), enough for verification and password recovery
+  # of a small teacher population. Switch to SES if that limit is reached.
+  # Password policy mirrors frontend/src/auth/passwordPolicy.ts.
+  UserPool:
+    Type: AWS::Cognito::UserPool
+    DeletionPolicy: !If [IsProd, Retain, Delete]
+    UpdateReplacePolicy: !If [IsProd, Retain, Delete]
+    Properties:
+      UserPoolName: !Sub asistenciaqr-${Environment}
+      UserPoolTier: LITE
+      DeletionProtection: !If [IsProd, ACTIVE, INACTIVE]
+      UsernameAttributes: [email]
+      AutoVerifiedAttributes: [email]
+      UsernameConfiguration:
+        CaseSensitive: false
+      EmailConfiguration:
+        EmailSendingAccount: COGNITO_DEFAULT
+      MfaConfiguration: "OFF"
+      Schema:
+        - Name: email
+          AttributeDataType: String
+          Required: true
+          Mutable: true
+        - Name: name
+          AttributeDataType: String
+          Required: true
+          Mutable: true
+      Policies:
+        PasswordPolicy:
+          MinimumLength: 8
+          RequireUppercase: true
+          RequireLowercase: true
+          RequireNumbers: true
+          RequireSymbols: false
+          TemporaryPasswordValidityDays: 7
+      AccountRecoverySetting:
+        RecoveryMechanisms:
+          - Name: verified_email
+            Priority: 1
+      AdminCreateUserConfig:
+        AllowAdminCreateUserOnly: false
+
+  # Public SPA client (no secret). Amplify v6 signs in with SRP.
+  UserPoolClient:
+    Type: AWS::Cognito::UserPoolClient
+    Properties:
+      ClientName: !Sub asistenciaqr-${Environment}-spa
+      UserPoolId: !Ref UserPool
+      GenerateSecret: false
+      ExplicitAuthFlows:
+        - ALLOW_USER_SRP_AUTH
+        - ALLOW_REFRESH_TOKEN_AUTH
+      PreventUserExistenceErrors: ENABLED
+      EnableTokenRevocation: true
+      AccessTokenValidity: 60
+      IdTokenValidity: 60
+      RefreshTokenValidity: 30
+      TokenValidityUnits:
+        AccessToken: minutes
+        IdToken: minutes
+        RefreshToken: days
+      SupportedIdentityProviders: [COGNITO]
 
   # -------------------------------------------------------------------------
   # Backend: Lambda function, SnapStart, IAM least privilege, SSM key (task 18.3)
@@ -188,3 +252,12 @@ Outputs:
   FilesBucketName:
     Description: Private bucket for CSV uploads and reports.
     Value: !Ref FilesBucket
+  UserPoolId:
+    Description: Cognito User Pool ID (VITE_COGNITO_USER_POOL_ID).
+    Value: !Ref UserPool
+  UserPoolClientId:
+    Description: Cognito SPA client ID (VITE_COGNITO_CLIENT_ID).
+    Value: !Ref UserPoolClient
+  UserPoolIssuer:
+    Description: JWT issuer for the HTTP API authorizer (task 18.4).
+    Value: !Sub "https://cognito-idp.${AWS::Region}.amazonaws.com/${UserPool}"
