@@ -17,18 +17,24 @@ public class S3Config {
 
   private final Region region;
   private final String endpoint;
+  private final String publicEndpoint;
 
   /**
    * Creates the configuration.
    *
    * @param region AWS region
    * @param endpoint optional endpoint override; blank uses the AWS default
+   * @param publicEndpoint optional endpoint used only in presigned URLs, for clients outside
+   *     the network where {@code endpoint} resolves (e.g. the browser with docker compose); blank
+   *     falls back to {@code endpoint}
    */
   public S3Config(
       @Value("${app.aws.region}") String region,
-      @Value("${app.aws.s3.endpoint:}") String endpoint) {
+      @Value("${app.aws.s3.endpoint:}") String endpoint,
+      @Value("${app.aws.s3.public-endpoint:}") String publicEndpoint) {
     this.region = Region.of(region);
     this.endpoint = endpoint;
+    this.publicEndpoint = publicEndpoint.isBlank() ? endpoint : publicEndpoint;
   }
 
   /**
@@ -58,8 +64,8 @@ public class S3Config {
   public S3Presigner s3Presigner() {
     S3Presigner.Builder builder =
         S3Presigner.builder().region(region).serviceConfiguration(serviceConfiguration());
-    if (!endpoint.isBlank()) {
-      builder.endpointOverride(URI.create(endpoint));
+    if (!publicEndpoint.isBlank()) {
+      builder.endpointOverride(URI.create(publicEndpoint));
     }
     return builder.build();
   }

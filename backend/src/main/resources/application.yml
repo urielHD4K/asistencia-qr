@@ -14,6 +14,8 @@ app:
       table: ${APP_DYNAMODB_TABLE:}
     s3:
       endpoint: ${APP_S3_ENDPOINT:}
+      # Endpoint used in presigned URLs (reachable from the browser). Blank = endpoint.
+      public-endpoint: ${APP_S3_PUBLIC_ENDPOINT:}
       bucket: ${APP_S3_BUCKET:}
   qr:
     # Vacío en AWS: la clave se lee de SSM Parameter Store.

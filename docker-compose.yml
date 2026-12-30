@@ -43,6 +43,8 @@ services:
       APP_DYNAMODB_ENDPOINT: http://dynamodb-local:8000
       APP_DYNAMODB_TABLE: asistenciaqr-local
       APP_S3_ENDPOINT: http://s3mock:9090
+      # Presigned URLs are used from the host/browser, where s3mock:9090 does not resolve.
+      APP_S3_PUBLIC_ENDPOINT: http://localhost:9090
       APP_S3_BUCKET: asistenciaqr-local-files
       # SOLO LOCAL: clave HMAC de desarrollo, no es un secreto real. En AWS se lee de SSM.
       APP_QR_SIGNING_KEY: local-dev-only-hmac-key-not-a-secret-0000000000
