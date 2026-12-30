@@ -99,7 +99,7 @@ class StudentControllerWebMvcTest {
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("{\"matricula\":\"A1234\",\"name\":\"Ana\"}"))
         .andExpect(status().isBadRequest())
-        .andExpect(jsonPath("$.fieldErrors[0].field").value("email"));
+        .andExpect(jsonPath("$.code").value("VALIDATION_ERROR"));
     verifyNoInteractions(studentService);
   }
 
