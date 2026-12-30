@@ -84,6 +84,10 @@ public abstract class DynamoDbIntegrationTest {
                     attr("GSI2SK"))
                 .keySchema(key("PK", KeyType.HASH), key("SK", KeyType.RANGE))
                 .globalSecondaryIndexes(gsi("GSI1"), gsi("GSI2")));
+    DYNAMO_CLIENT.updateTimeToLive(
+        r ->
+            r.tableName(tableName)
+                .timeToLiveSpecification(t -> t.attributeName("expiresAt").enabled(true)));
     tables = new TableProvider(ENHANCED_CLIENT, tableName);
   }
 

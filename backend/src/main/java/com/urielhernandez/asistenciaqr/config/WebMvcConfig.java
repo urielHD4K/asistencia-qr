@@ -7,7 +7,8 @@ import org.springframework.web.method.support.HandlerMethodArgumentResolver;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
 /**
- * Registers {@link CurrentTeacherArgumentResolver} so controllers can use {@link CurrentTeacher}.
+ * Registers {@link CurrentTeacherArgumentResolver} and {@link ClientIpResolver} so controllers can
+ * use {@link CurrentTeacher} and {@code ClientIp}.
  */
 @Configuration
 public class WebMvcConfig implements WebMvcConfigurer {
@@ -15,5 +16,6 @@ public class WebMvcConfig implements WebMvcConfigurer {
   @Override
   public void addArgumentResolvers(List<HandlerMethodArgumentResolver> resolvers) {
     resolvers.add(new CurrentTeacherArgumentResolver());
+    resolvers.add(new ClientIpResolver());
   }
 }
