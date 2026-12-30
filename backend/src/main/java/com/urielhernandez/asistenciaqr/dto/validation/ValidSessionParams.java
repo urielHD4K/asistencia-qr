@@ -14,10 +14,13 @@ import java.lang.annotation.Target;
 @Target(ElementType.TYPE)
 @Retention(RetentionPolicy.RUNTIME)
 public @interface ValidSessionParams {
+  /** Mensaje de error. */
   String message() default
       "La duración debe estar entre 1 y 30 minutos y el retardo entre 0 y duración − 1";
 
+  /** Grupos de validación. */
   Class<?>[] groups() default {};
 
+  /** Carga útil asociada. */
   Class<? extends Payload>[] payload() default {};
 }

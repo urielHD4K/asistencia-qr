@@ -12,6 +12,8 @@ public final class AttendanceClassifier {
   private AttendanceClassifier() {}
 
   /**
+   * Clasifica el registro hecho en {@code registeredAt}.
+   *
    * @return PRESENT si {@code r - inicio < t}, LATE si {@code t <= r - inicio < d}, vacío si la
    *     sesión ya cerró ({@code r - inicio >= d}) o el registro es anterior al inicio.
    */

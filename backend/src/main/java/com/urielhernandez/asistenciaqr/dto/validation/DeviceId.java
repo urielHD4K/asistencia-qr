@@ -22,9 +22,12 @@ import java.lang.annotation.Target;
 })
 @Retention(RetentionPolicy.RUNTIME)
 public @interface DeviceId {
+  /** Mensaje de error. */
   String message() default "Debe ser un UUID v4";
 
+  /** Grupos de validación. */
   Class<?>[] groups() default {};
 
+  /** Carga útil asociada. */
   Class<? extends Payload>[] payload() default {};
 }

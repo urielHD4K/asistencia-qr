@@ -23,7 +23,7 @@ class SessionParamsValidatorPropertyTest {
     FACTORY.close();
   }
 
-  /** **Validates: Requirements 5.3** */
+  /** Propiedad 4. **Validates: Requirements 5.3** */
   @Property(tries = 300)
   @Label("Feature: asistencia-qr, Property 4: Validación de parámetros de sesión")
   void acceptedIffWithinRange(

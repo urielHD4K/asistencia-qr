@@ -32,11 +32,14 @@ public final class SensitiveDataMasker implements ValueMasker {
       Pattern.compile("(?<![A-Za-z0-9_-])[A-Za-z0-9_-]{16,}\\.[A-Za-z0-9_-]{16,}(?![A-Za-z0-9_-])");
   private static final Pattern UUID =
       Pattern.compile(
-          "(?<![0-9A-Fa-f])[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12}(?![0-9A-Fa-f])");
+          "(?<![0-9A-Fa-f])[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-"
+              + "[0-9A-Fa-f]{12}(?![0-9A-Fa-f])");
   private static final Pattern MATRICULA =
       Pattern.compile(
-          "(?i)(\"?\\b(?:matricula|studentId)\"?\\s*[:=]\\s*\"?)([A-Za-z0-9]{2,18})([A-Za-z0-9]{2})(?![A-Za-z0-9])");
+          "(?i)(\"?\\b(?:matricula|studentId)\"?\\s*[:=]\\s*\"?)"
+              + "([A-Za-z0-9]{2,18})([A-Za-z0-9]{2})(?![A-Za-z0-9])");
 
+  /** Aplica las reglas de enmascarado; devuelve {@code null} o la cadena vacía sin cambios. */
   public static String mask(String input) {
     if (input == null || input.isEmpty()) {
       return input;

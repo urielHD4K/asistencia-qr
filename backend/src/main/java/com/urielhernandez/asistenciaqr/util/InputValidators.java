@@ -17,10 +17,12 @@ public final class InputValidators {
   private static final Pattern EMAIL =
       Pattern.compile(
           "^[A-Za-z0-9!#$%&'*+/=?^_`{|}~-]+(\\.[A-Za-z0-9!#$%&'*+/=?^_`{|}~-]+)*"
-              + "@[A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?(\\.[A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?)+$");
+              + "@[A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?"
+              + "(\\.[A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?)+$");
 
   private InputValidators() {}
 
+  /** Indica si la matrícula tiene de 4 a 20 caracteres alfanuméricos. */
   public static boolean isValidMatricula(String value) {
     return value != null && MATRICULA.matcher(value).matches();
   }
@@ -33,10 +35,12 @@ public final class InputValidators {
     return value.toUpperCase(Locale.ROOT);
   }
 
+  /** Indica si el nombre tiene de 2 a 120 caracteres tras trim. */
   public static boolean isValidStudentName(String value) {
     return lengthAfterTrimBetween(value, 2, 120);
   }
 
+  /** Indica si el correo es sintácticamente válido y no excede {@link #EMAIL_MAX_LENGTH}. */
   public static boolean isValidEmail(String value) {
     return value != null && value.length() <= EMAIL_MAX_LENGTH && EMAIL.matcher(value).matches();
   }
@@ -46,10 +50,12 @@ public final class InputValidators {
     return lengthAfterTrimBetween(value, 3, 80);
   }
 
+  /** Indica si el periodo tiene el formato {@code AAAA-N} con N de 1 a 3. */
   public static boolean isValidPeriod(String value) {
     return value != null && PERIOD.matcher(value).matches();
   }
 
+  /** Indica si el identificador de dispositivo es un UUID v4. */
   public static boolean isValidDeviceId(String value) {
     return value != null && DEVICE_ID.matcher(value).matches();
   }

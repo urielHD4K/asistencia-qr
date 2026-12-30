@@ -14,7 +14,7 @@ import net.jqwik.api.constraints.LongRange;
 
 class AttendanceClassifierPropertyTest {
 
-  /** **Validates: Requirements 5.7, 6.2, 6.3, 6.5** */
+  /** Propiedad 3. **Validates: Requirements 5.7, 6.2, 6.3, 6.5** */
   @Property(tries = 200)
   @Label("Feature: asistencia-qr, Property 3: Clasificación de asistencia por tiempo transcurrido")
   void classifiesByElapsedTime(
