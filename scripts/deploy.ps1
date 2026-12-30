@@ -38,6 +38,9 @@ function Invoke-Cmd {
     $display = "$Exe $($Arguments -join ' ')"
     if ($DryRun) { Write-Info "[dry-run] ($WorkDir) $display"; return $null }
     Push-Location $WorkDir
+    # Ámbito local: el stderr de comandos nativos (avisos de sam/npm) no debe lanzar excepción en PS 5.1;
+    # el éxito se decide por $LASTEXITCODE.
+    $ErrorActionPreference = 'Continue'
     try {
         if ($Capture) { $out = & $Exe @Arguments } else { & $Exe @Arguments | Out-Host; $out = $null }
         if ($LASTEXITCODE -ne 0) { throw "Falló el comando: $display (código $LASTEXITCODE)" }
