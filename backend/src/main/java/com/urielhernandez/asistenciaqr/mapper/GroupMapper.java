@@ -36,4 +36,14 @@ public interface GroupMapper {
    */
   @Mapping(target = "attendancePercentage", ignore = true)
   GroupResponse toResponse(Group group);
+
+  /**
+   * Convierte el dominio en respuesta con su porcentaje de asistencia.
+   *
+   * @param group grupo
+   * @param attendancePercentage porcentaje del grupo, o {@code null} sin sesiones cerradas
+   * @return respuesta
+   */
+  @Mapping(target = "attendancePercentage", source = "attendancePercentage")
+  GroupResponse toResponse(Group group, Double attendancePercentage);
 }

@@ -22,10 +22,12 @@ import com.urielhernandez.asistenciaqr.domain.Group;
 import com.urielhernandez.asistenciaqr.exception.ConflictException;
 import com.urielhernandez.asistenciaqr.exception.ResourceNotFoundException;
 import com.urielhernandez.asistenciaqr.mapper.GroupMapperImpl;
+import com.urielhernandez.asistenciaqr.service.DashboardService;
 import com.urielhernandez.asistenciaqr.service.GroupCommand;
 import com.urielhernandez.asistenciaqr.service.GroupService;
 import java.time.Instant;
 import java.util.List;
+import java.util.Map;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
@@ -52,6 +54,27 @@ class GroupControllerWebMvcTest {
 
   @Autowired MockMvc mvc;
   @MockBean GroupService groupService;
+
+  @MockBean DashboardService dashboardService;
+
+  @Test
+  void listIncludesAttendancePercentage() throws Exception {
+    Group other =
+        new Group(
+            "01JABCDEFGHJKMNPQRSTVWXYZ1",
+            TEACHER,
+            "Grupo B",
+            "Física",
+            "2026-1",
+            GROUP.createdAt());
+    when(groupService.list(TEACHER)).thenReturn(List.of(GROUP, other));
+    when(dashboardService.groupPercentages(TEACHER)).thenReturn(Map.of(GID, 87.5));
+
+    mvc.perform(get("/api/v1/groups").header(USER, TEACHER))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$[0].attendancePercentage").value(87.5))
+        .andExpect(jsonPath("$[1].attendancePercentage").isEmpty());
+  }
 
   @Test
   void createReturns201WithLocation() throws Exception {

@@ -5,11 +5,13 @@ import com.urielhernandez.asistenciaqr.dto.CreateGroupRequest;
 import com.urielhernandez.asistenciaqr.dto.GroupResponse;
 import com.urielhernandez.asistenciaqr.dto.UpdateGroupRequest;
 import com.urielhernandez.asistenciaqr.mapper.GroupMapper;
+import com.urielhernandez.asistenciaqr.service.DashboardService;
 import com.urielhernandez.asistenciaqr.service.GroupService;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Pattern;
 import java.net.URI;
 import java.util.List;
+import java.util.Map;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -32,27 +34,36 @@ public class GroupController {
 
   private final GroupService groupService;
   private final GroupMapper groupMapper;
+  private final DashboardService dashboardService;
 
   /**
    * Crea el controlador.
    *
    * @param groupService casos de uso de grupos
+   * @param dashboardService porcentajes de asistencia por grupo
    * @param groupMapper conversiÃ³n DTO/dominio
    */
-  public GroupController(GroupService groupService, GroupMapper groupMapper) {
+  public GroupController(
+      GroupService groupService, GroupMapper groupMapper, DashboardService dashboardService) {
+    this.dashboardService = dashboardService;
     this.groupService = groupService;
     this.groupMapper = groupMapper;
   }
 
   /**
-   * Lista los grupos del profesor.
+   * Lista los grupos del profesor con su porcentaje de asistencia (requisito 8.8).
+   *
+   * <p>El porcentaje cuesta tres consultas por grupo; aceptable para el volumen de la demo.
    *
    * @param teacherId profesor autenticado
    * @return sus grupos
    */
   @GetMapping
   public List<GroupResponse> list(@CurrentTeacher String teacherId) {
-    return groupService.list(teacherId).stream().map(groupMapper::toResponse).toList();
+    Map<String, Double> percentages = dashboardService.groupPercentages(teacherId);
+    return groupService.list(teacherId).stream()
+        .map(g -> groupMapper.toResponse(g, percentages.get(g.id())))
+        .toList();
   }
 
   /**
