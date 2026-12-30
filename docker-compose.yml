@@ -1,0 +1,48 @@
+name: asistenciaqr
+
+services:
+  dynamodb-local:
+    image: amazon/dynamodb-local:latest
+    command: ["-jar", "DynamoDBLocal.jar", "-sharedDb", "-inMemory"]
+    ports:
+      - "8000:8000"
+
+  s3mock:
+    image: adobe/s3mock:latest
+    environment:
+      COM_ADOBE_TESTING_S3MOCK_STORE_RETAIN_FILES_ON_EXIT: "false"
+    ports:
+      - "9090:9090"
+
+  init:
+    image: amazon/aws-cli:latest
+    depends_on:
+      - dynamodb-local
+      - s3mock
+    entrypoint: ["/bin/sh", "-c", "for i in $$(seq 1 30); do aws dynamodb list-tables --endpoint-url http://dynamodb-local:8000 >/dev/null 2>&1 && aws s3api list-buckets --endpoint-url http://s3mock:9090 >/dev/null 2>&1 && break; sleep 1; done; sh /scripts/init.sh"]
+    environment:
+      AWS_ACCESS_KEY_ID: local
+      AWS_SECRET_ACCESS_KEY: local
+      AWS_DEFAULT_REGION: us-east-1
+    volumes:
+      - ./scripts/local:/scripts:ro
+
+  backend:
+    build:
+      context: ./backend
+    depends_on:
+      init:
+        condition: service_completed_successfully
+    ports:
+      - "8080:8080"
+    environment:
+      SPRING_PROFILES_ACTIVE: local
+      AWS_REGION: us-east-1
+      AWS_ACCESS_KEY_ID: local
+      AWS_SECRET_ACCESS_KEY: local
+      APP_DYNAMODB_ENDPOINT: http://dynamodb-local:8000
+      APP_DYNAMODB_TABLE: asistenciaqr-local
+      APP_S3_ENDPOINT: http://s3mock:9090
+      APP_S3_BUCKET: asistenciaqr-local-files
+      # SOLO LOCAL: clave HMAC de desarrollo, no es un secreto real. En AWS se lee de SSM.
+      APP_QR_SIGNING_KEY: local-dev-only-hmac-key-not-a-secret-0000000000
