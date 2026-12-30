@@ -1,0 +1,82 @@
+.field {
+  display: block;
+  min-width: 0;
+}
+.container {
+  position: relative;
+}
+.select {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  height: 56px;
+  padding: 0 calc(var(--space-4) + 28px) 0 var(--space-4);
+  appearance: none;
+  -webkit-appearance: none;
+  border: 1px solid var(--md-sys-color-outline);
+  border-radius: var(--md-sys-shape-corner-extra-small);
+  background: transparent;
+  color: var(--md-sys-color-on-surface);
+  font-size: 1rem; /* >= 16 px: evita el zoom de iOS */
+  line-height: 1.5rem;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+.select option {
+  color: var(--md-sys-color-on-surface);
+  background: var(--md-sys-color-surface-container);
+}
+.compact .select {
+  height: 48px;
+}
+.select:hover:not(:disabled) {
+  border-color: var(--md-sys-color-on-surface);
+}
+.select:focus {
+  outline: none;
+  border-color: var(--md-sys-color-primary);
+  box-shadow: 0 0 0 1px var(--md-sys-color-primary);
+}
+.select:disabled {
+  opacity: var(--md-sys-state-disabled-content-opacity);
+  cursor: not-allowed;
+}
+.arrow {
+  position: absolute;
+  inset-inline-end: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--md-sys-color-on-surface-variant);
+  pointer-events: none;
+}
+/* La etiqueta siempre flota: el select siempre tiene un valor seleccionado. */
+.label {
+  position: absolute;
+  inset-inline-start: 12px;
+  top: 0;
+  max-width: calc(100% - 52px);
+  padding: 0 4px;
+  transform: translateY(-50%);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--md-sys-color-on-surface-variant);
+  background: var(--md-surface-current);
+  font: var(--md-sys-typescale-body-small);
+  pointer-events: none;
+}
+.select:focus ~ .label {
+  color: var(--md-sys-color-primary);
+}
+.help {
+  margin: var(--space-1) var(--space-4) 0;
+  font: var(--md-sys-typescale-body-small);
+  color: var(--md-sys-color-on-surface-variant);
+}
+.hasError .select {
+  border-color: var(--md-sys-color-error);
+}
+.hasError .help,
+.hasError .label {
+  color: var(--md-sys-color-error);
+}

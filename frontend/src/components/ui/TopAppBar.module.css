@@ -1,0 +1,30 @@
+.bar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: calc(var(--md-top-app-bar-height) + env(safe-area-inset-top));
+  padding: env(safe-area-inset-top) max(var(--space-2), env(safe-area-inset-right)) 0
+    max(var(--space-4), env(safe-area-inset-left));
+  background: var(--md-sys-color-surface-container);
+  color: var(--md-sys-color-on-surface);
+}
+.title {
+  flex: 1;
+  min-width: 0;
+  font: var(--md-sys-typescale-title-large);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.title a {
+  color: inherit;
+  text-decoration: none;
+}
+.trailing {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}

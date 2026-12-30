@@ -1,0 +1,53 @@
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 32px;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--md-sys-color-outline-variant);
+  border-radius: var(--md-sys-shape-corner-small);
+  font: var(--md-sys-typescale-label-large);
+  letter-spacing: var(--md-sys-typescale-label-large-tracking);
+  color: var(--md-sys-color-on-surface-variant);
+  background: transparent;
+  white-space: nowrap;
+}
+.action {
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.selected {
+  border-color: transparent;
+  background: var(--md-sys-color-secondary-container);
+  color: var(--md-sys-color-on-secondary-container);
+}
+/* Chips de estado: roles M3 con contraste AA (on-*-container sobre *-container) */
+.status {
+  border-color: transparent;
+}
+.neutral {
+  background: var(--md-sys-color-surface-container-high);
+  color: var(--md-sys-color-on-surface);
+}
+.present {
+  background: var(--attendance-present-bg);
+  color: var(--attendance-present-fg);
+}
+.late {
+  background: var(--attendance-late-bg);
+  color: var(--attendance-late-fg);
+}
+.absent,
+.error {
+  background: var(--attendance-absent-bg);
+  color: var(--attendance-absent-fg);
+}
+.excused {
+  background: var(--attendance-excused-bg);
+  color: var(--attendance-excused-fg);
+}
+@media (pointer: coarse) {
+  .action {
+    min-height: 40px;
+  }
+}

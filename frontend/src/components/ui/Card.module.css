@@ -1,0 +1,31 @@
+.card {
+  display: block;
+  min-width: 0;
+  padding: var(--space-4);
+  border-radius: var(--md-sys-shape-corner-medium);
+  color: var(--md-sys-color-on-surface);
+  --card-bg: var(--md-sys-color-surface-container-highest);
+  background: var(--card-bg);
+  /* La etiqueta flotante de TextField se "recorta" con este color. */
+  --md-surface-current: var(--card-bg);
+}
+.filled {
+  --card-bg: var(--md-sys-color-surface-container-highest);
+}
+.elevated {
+  --card-bg: var(--md-sys-color-surface-container-low);
+  box-shadow: var(--md-sys-elevation-level1-shadow);
+}
+.outlined {
+  --card-bg: var(--md-sys-color-surface);
+  border: 1px solid var(--md-sys-color-outline-variant);
+}
+.flush {
+  padding: 0;
+  overflow: hidden;
+}
+@media (min-width: 600px) {
+  .card:not(.flush) {
+    padding: var(--space-6);
+  }
+}

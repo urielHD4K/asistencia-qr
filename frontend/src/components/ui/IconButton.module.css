@@ -1,0 +1,35 @@
+/* 48 x 48 de área táctil; el contenedor visual es de 40 x 40 (inset del ::before / fondo). */
+.iconButton {
+  --ib-bg: transparent;
+  --ib-fg: var(--md-sys-color-on-surface-variant);
+  display: inline-grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--md-sys-shape-corner-full);
+  background: transparent;
+  color: var(--ib-fg);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  background-image: radial-gradient(circle closest-side, var(--ib-bg) 99%, transparent 100%);
+  background-size: 40px 40px;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+.filled {
+  --ib-bg: var(--md-sys-color-primary);
+  --ib-fg: var(--md-sys-color-on-primary);
+}
+.tonal {
+  --ib-bg: var(--md-sys-color-secondary-container);
+  --ib-fg: var(--md-sys-color-on-secondary-container);
+}
+.danger {
+  --ib-fg: var(--md-sys-color-error);
+}
+.iconButton:disabled {
+  cursor: not-allowed;
+  color: color-mix(in srgb, var(--md-sys-color-on-surface) 38%, transparent);
+}

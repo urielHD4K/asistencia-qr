@@ -1,0 +1,35 @@
+.banner {
+  display: flex;
+  gap: var(--space-3);
+  align-items: flex-start;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--md-sys-shape-corner-medium);
+  font: var(--md-sys-typescale-body-medium);
+  letter-spacing: var(--md-sys-typescale-body-medium-tracking);
+}
+.banner svg {
+  margin-top: 2px;
+}
+.text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.error {
+  background: var(--md-sys-color-error-container);
+  color: var(--md-sys-color-on-error-container);
+}
+.info {
+  background: var(--md-sys-color-secondary-container);
+  color: var(--md-sys-color-on-secondary-container);
+}
+.warning {
+  background: var(--attendance-late-bg);
+  color: var(--attendance-late-fg);
+}
+.success {
+  background: var(--attendance-present-bg);
+  color: var(--attendance-present-fg);
+}
+.banner a {
+  color: inherit;
+}

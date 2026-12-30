@@ -1,0 +1,93 @@
+/* Compacto: navigation bar inferior (80 px + área segura). */
+.nav {
+  position: fixed;
+  inset: auto 0 0 0;
+  z-index: 20;
+  background: var(--md-sys-color-surface-container);
+  padding-bottom: env(safe-area-inset-bottom);
+  padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
+}
+.list {
+  display: flex;
+  justify-content: space-around;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  height: var(--md-nav-bar-height);
+}
+.item {
+  flex: 1;
+  min-width: 0;
+}
+.dest {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  width: 100%;
+  height: 100%;
+  padding: var(--space-3) 0 var(--space-4);
+  border: 0;
+  background: none;
+  color: var(--md-sys-color-on-surface-variant);
+  font: var(--md-sys-typescale-label-medium);
+  letter-spacing: var(--md-sys-typescale-label-medium-tracking);
+  text-decoration: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.indicator {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 32px;
+  border-radius: var(--md-sys-shape-corner-full);
+  transition: background-color var(--md-sys-motion-duration-short);
+}
+.label {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.active {
+  color: var(--md-sys-color-on-surface);
+  font-weight: 700;
+}
+.active .indicator {
+  background: var(--md-sys-color-secondary-container);
+  color: var(--md-sys-color-on-secondary-container);
+}
+/* El foco del destino se dibuja sobre la píldora */
+.dest:focus-visible {
+  outline-offset: -3px;
+}
+
+/* Mediano y expandido (>= 600 px): navigation rail a la izquierda. */
+@media (min-width: 600px) {
+  .nav {
+    inset: 0 auto 0 0;
+    width: var(--md-nav-rail-width);
+    padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom) env(safe-area-inset-left);
+    background: var(--md-sys-color-surface);
+  }
+  .list {
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: var(--space-3);
+    height: auto;
+    padding-top: calc(var(--md-top-app-bar-height) + var(--space-2));
+  }
+  .item {
+    flex: none;
+  }
+  .dest {
+    height: auto;
+    padding: var(--space-1) 0;
+    min-height: 56px;
+  }
+  .indicator {
+    width: 56px;
+  }
+}
