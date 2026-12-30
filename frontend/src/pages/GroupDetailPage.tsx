@@ -6,6 +6,8 @@ import { ConfirmDialog } from '../components/ConfirmDialog';
 import { CsvImport } from '../components/CsvImport';
 import { ErrorMessage } from '../components/ErrorMessage';
 import { FormField } from '../components/FormField';
+import { ReportDownload } from '../components/ReportDownload';
+import { SessionHistory } from '../components/SessionHistory';
 import { findOpenSession, useGroup, useStartSession } from '../hooks/useGroups';
 import {
   useAddStudent,
@@ -250,7 +252,8 @@ export default function GroupDetailPage() {
       <StudentsSection gid={gid} />
       <CsvImport gid={gid} />
       <section id="sessions" aria-label="Historial de sesiones">
-        {/* SessionHistory: task 15.7 */}
+        <SessionHistory gid={gid} />
+        <ReportDownload gid={gid} />
       </section>
     </div>
   );
