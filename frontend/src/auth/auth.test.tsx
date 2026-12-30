@@ -1,5 +1,6 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { vi } from 'vitest';
 import { AppRoutes } from '../App';
 import { LOCAL_USER_KEY } from '../api/apiClient';
@@ -24,12 +25,15 @@ function fakeCognito(overrides: Partial<AuthAdapter> = {}): AuthAdapter {
 }
 
 function renderApp(path: string, adapter: AuthAdapter, authMode: 'local' | 'cognito') {
+  const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(
-    <AuthProvider adapter={adapter} authMode={authMode}>
-      <MemoryRouter initialEntries={[path]}>
-        <AppRoutes />
-      </MemoryRouter>
-    </AuthProvider>,
+    <QueryClientProvider client={qc}>
+      <AuthProvider adapter={adapter} authMode={authMode}>
+        <MemoryRouter initialEntries={[path]}>
+          <AppRoutes />
+        </MemoryRouter>
+      </AuthProvider>
+    </QueryClientProvider>,
   );
 }
 

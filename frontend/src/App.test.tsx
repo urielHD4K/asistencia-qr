@@ -1,19 +1,31 @@
 import { render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { AppRoutes } from './App';
 import { AuthProvider } from './auth/AuthContext';
 import { localAdapter } from './auth/localAdapter';
 import { LOCAL_USER_KEY } from './api/apiClient';
 
 function renderAt(path: string) {
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async () => new Response('[]', { status: 200 })),
+  );
+  const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(
-    <AuthProvider adapter={localAdapter} authMode="local">
-      <MemoryRouter initialEntries={[path]}>
-        <AppRoutes />
-      </MemoryRouter>
-    </AuthProvider>,
+    <QueryClientProvider client={qc}>
+      <AuthProvider adapter={localAdapter} authMode="local">
+        <MemoryRouter initialEntries={[path]}>
+          <AppRoutes />
+        </MemoryRouter>
+      </AuthProvider>
+    </QueryClientProvider>,
   );
 }
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
 
 describe('AppRoutes', () => {
   it('renders the groups page inside the layout when signed in', async () => {

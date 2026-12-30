@@ -1,14 +1,4 @@
-import { useParams } from 'react-router-dom';
 import { PagePlaceholder } from '../components/PagePlaceholder';
-
-export function GroupsPage() {
-  return <PagePlaceholder title="Mis grupos" />;
-}
-
-export function GroupDetailPage() {
-  const { gid } = useParams();
-  return <PagePlaceholder title={`Grupo ${gid ?? ''}`} />;
-}
 
 export function LiveSessionPage() {
   return <PagePlaceholder title="Sesión en vivo" />;

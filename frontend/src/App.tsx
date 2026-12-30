@@ -2,13 +2,9 @@ import { lazy, Suspense } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { Layout } from './components/Layout';
 import { RequireAuth } from './auth/RequireAuth';
-import {
-  DashboardPage,
-  GroupDetailPage,
-  GroupsPage,
-  LiveSessionPage,
-  NotFoundPage,
-} from './pages/placeholders';
+import { DashboardPage, LiveSessionPage, NotFoundPage } from './pages/placeholders';
+const GroupsPage = lazy(() => import('./pages/GroupsPage'));
+const GroupDetailPage = lazy(() => import('./pages/GroupDetailPage'));
 
 const RegisterPage = lazy(() => import('./pages/RegisterPage'));
 const PrivacyPage = lazy(() => import('./pages/PrivacyPage'));
