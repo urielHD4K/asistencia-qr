@@ -1,0 +1,52 @@
+/*
+ * Compacto: cada alumno ocupa dos líneas.
+ *   1) nombre ............................ chip de estado
+ *   2) matrícula · hora .................. selector de corrección
+ */
+@media (max-width: 599.98px) {
+  .table tr {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      'name name state'
+      'mat time fix';
+    align-items: center;
+    gap: 0 var(--space-3);
+    margin-bottom: var(--space-2);
+    padding: var(--space-2) var(--space-3);
+  }
+  .table tr td {
+    display: block;
+    padding: 0;
+    text-align: start;
+  }
+  .table tr td::before {
+    display: none;
+  }
+  .table .cName {
+    grid-area: name;
+    font: var(--md-sys-typescale-title-small);
+  }
+  .table .cState {
+    grid-area: state;
+    justify-self: end;
+  }
+  .table .cMat {
+    grid-area: mat;
+    font: var(--md-sys-typescale-body-small);
+    color: var(--md-sys-color-on-surface-variant);
+  }
+  .table .cTime {
+    grid-area: time;
+    font: var(--md-sys-typescale-body-small);
+    color: var(--md-sys-color-on-surface-variant);
+  }
+  .table .cTime::before {
+    content: '· ';
+    display: inline;
+  }
+  .table .cFix {
+    grid-area: fix;
+    min-width: 9rem;
+  }
+}

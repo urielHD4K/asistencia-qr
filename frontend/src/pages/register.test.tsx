@@ -104,7 +104,7 @@ describe('RegisterPage', () => {
           studentName: 'Ana López',
           matricula: 'A12345',
           status: 'RETARDO',
-          recordedAt: '2026-01-10T15:05:00Z',
+          recordedAt: '2026-01-10T15:05:00.123456789Z',
         },
         201,
       ),
@@ -114,6 +114,8 @@ describe('RegisterPage', () => {
     await submit();
     expect(await screen.findByText('Ana López')).toBeInTheDocument();
     expect(screen.getByText('RETARDO')).toBeInTheDocument();
+    expect(screen.getByRole('status')).not.toHaveTextContent(/Invalid Date/);
+    expect(screen.getByRole('status')).toHaveTextContent(/\d{1,2}:\d{2}/);
     const post = fetchFn.mock.calls.find(([, init]) => init?.method === 'POST')!;
     expect(JSON.parse(String(post[1]!.body))).toEqual({
       token: 'tok123',

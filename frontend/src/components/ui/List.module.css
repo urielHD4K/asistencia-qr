@@ -53,7 +53,26 @@
   margin-top: var(--space-3);
   min-width: 0;
 }
+.dense {
+  padding-block: var(--space-1);
+}
+.dense .row {
+  gap: var(--space-3);
+  min-height: 56px;
+}
+.dense .headline {
+  font: var(--md-sys-typescale-title-medium);
+}
+.dense .supporting {
+  font: var(--md-sys-typescale-body-small);
+}
 @media (max-width: 599.98px) {
+  .dense .row {
+    flex-wrap: nowrap;
+  }
+  .dense .trailing {
+    flex-basis: auto;
+  }
   .row {
     flex-wrap: wrap;
   }

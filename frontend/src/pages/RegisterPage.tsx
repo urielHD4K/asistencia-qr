@@ -7,6 +7,7 @@ import { Banner } from '../components/ui/Banner';
 import { Button } from '../components/ui/Button';
 import { Icon } from '../components/ui/Icon';
 import { TextField } from '../components/ui/TextField';
+import { formatTime } from '../utils/formatDate';
 import styles from './register/RegisterPage.module.css';
 
 const MATRICULA_RE = /^[A-Z0-9]{4,20}$/;
@@ -127,10 +128,7 @@ export default function RegisterPage() {
         <p className={styles.name}>{result.studentName}</p>
         <p className={styles.status}>{late ? 'RETARDO' : 'PRESENTE'}</p>
         <p>
-          {new Date(result.recordedAt).toLocaleTimeString('es-MX', {
-            hour: '2-digit',
-            minute: '2-digit',
-          })}
+          {formatTime(result.recordedAt)}
         </p>
       </section>
     );

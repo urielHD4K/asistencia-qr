@@ -1,9 +1,10 @@
-import { useState, type FormEvent } from 'react';
+import { useId, useState, type DragEvent, type FormEvent } from 'react';
 import { CSV_TEMPLATE, useCsvImport, validateCsvFile } from '../hooks/useStudents';
 import { ErrorMessage } from './ErrorMessage';
 import { Banner } from './ui/Banner';
 import { Button } from './ui/Button';
-import { Card } from './ui/Card';
+import { Collapsible } from './ui/Collapsible';
+import { Icon } from './ui/Icon';
 import { Table } from './ui/Table';
 import styles from './CsvImport.module.css';
 
@@ -21,6 +22,20 @@ export function CsvImport({ gid }: { gid: string }) {
   const importer = useCsvImport(gid);
   const [file, setFile] = useState<File | null>(null);
   const [localError, setLocalError] = useState<string | null>(null);
+  const [dragging, setDragging] = useState(false);
+  const nameId = useId();
+
+  const choose = (f: File | null) => {
+    setFile(f);
+    importer.reset();
+    setLocalError(f ? validateCsvFile(f) : null);
+  };
+
+  const onDrop = (e: DragEvent) => {
+    e.preventDefault();
+    setDragging(false);
+    choose(e.dataTransfer.files[0] ?? null);
+  };
 
   const submit = (e: FormEvent) => {
     e.preventDefault();
@@ -33,8 +48,7 @@ export function CsvImport({ gid }: { gid: string }) {
   const result = importer.data;
 
   return (
-    <Card as="section" variant="elevated" aria-labelledby="csv-title" className="stack">
-      <h2 id="csv-title">Importar alumnos desde CSV</h2>
+    <Collapsible title="Importar alumnos desde CSV" aria-label="Importar alumnos desde CSV">
       <p className="muted">
         Encabezado <code>matricula,nombre,correo</code>, UTF-8, máximo 500 filas y 1 MB.
       </p>
@@ -44,22 +58,32 @@ export function CsvImport({ gid }: { gid: string }) {
         </Button>
       </div>
       <form onSubmit={submit} className="stack">
-        <div className={styles.file}>
-          <label htmlFor="csv-file" className={styles.fileLabel}>
-            Archivo CSV
-          </label>
+        <div
+          className={dragging ? `${styles.file} ${styles.dragging}` : styles.file}
+          onDragOver={(e) => {
+            e.preventDefault();
+            setDragging(true);
+          }}
+          onDragLeave={() => setDragging(false)}
+          onDrop={onDrop}
+        >
+          {/* El input real queda oculto visualmente pero enfocable; el label es el botón. */}
           <input
             id="csv-file"
             type="file"
             accept=".csv,text/csv"
-            className={styles.input}
-            onChange={(e) => {
-              const f = e.target.files?.[0] ?? null;
-              setFile(f);
-              importer.reset();
-              setLocalError(f ? validateCsvFile(f) : null);
-            }}
+            className={`visually-hidden ${styles.input}`}
+            aria-describedby={nameId}
+            onChange={(e) => choose(e.target.files?.[0] ?? null)}
           />
+          <label htmlFor="csv-file" className={styles.pick}>
+            <Icon name="upload" size={18} />
+            Elegir archivo CSV
+          </label>
+          <span id={nameId} className={styles.fileName} aria-live="polite">
+            {file ? file.name : 'Ningún archivo seleccionado'}
+          </span>
+          <span className={styles.hint}>o arrástralo aquí</span>
         </div>
         <div className="actions actions--inline">
           <Button
@@ -100,6 +124,6 @@ export function CsvImport({ gid }: { gid: string }) {
           )}
         </div>
       )}
-    </Card>
+    </Collapsible>
   );
 }

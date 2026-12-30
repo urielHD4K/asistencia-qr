@@ -15,14 +15,16 @@ interface ItemProps {
   supporting?: ReactNode;
   icon?: IconName;
   trailing?: ReactNode;
+  /** Variante densa de dos líneas: el elemento final (p. ej. un menú) nunca pasa a otra fila. */
+  dense?: boolean;
   /** Contenido extra bajo el texto (por ejemplo, una tabla expandida). */
   children?: ReactNode;
 }
 
 /** Elemento de lista M3 (una o dos líneas, icono inicial y acciones finales). */
-export function ListItem({ headline, supporting, icon, trailing, children }: ItemProps) {
+export function ListItem({ headline, supporting, icon, trailing, dense, children }: ItemProps) {
   return (
-    <li className={styles.item}>
+    <li className={dense ? `${styles.item} ${styles.dense}` : styles.item}>
       <div className={styles.row}>
         {icon && (
           <span className={styles.leading}>

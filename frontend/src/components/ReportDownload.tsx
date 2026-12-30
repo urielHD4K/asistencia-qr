@@ -4,7 +4,7 @@ import { ApiError, apiClient } from '../api/apiClient';
 import type { CreateReportRequest, ReportResponse } from '../api/types';
 import { ErrorMessage } from './ErrorMessage';
 import { Button } from './ui/Button';
-import { Card } from './ui/Card';
+import { Collapsible } from './ui/Collapsible';
 import { TextField } from './ui/TextField';
 import styles from './ReportDownload.module.css';
 
@@ -36,15 +36,13 @@ export function ReportDownload({ gid }: { gid: string }) {
   };
 
   return (
-    <Card
+    <Collapsible
+      title="Reporte"
       as="form"
-      variant="elevated"
       onSubmit={submit}
       aria-label="Descargar reporte"
       noValidate
-      className="stack"
     >
-      <h2>Reporte</h2>
       <fieldset className={styles.formats}>
         <legend className={styles.legend}>Formato</legend>
         {(['PDF', 'XLSX'] as const).map((f) => (
@@ -66,6 +64,7 @@ export function ReportDownload({ gid }: { gid: string }) {
           type="date"
           value={from}
           onChange={(e) => setFrom(e.target.value)}
+          supportingText="Día, mes y año"
           error={apiErr?.fieldMessage('from')}
         />
         <TextField
@@ -73,6 +72,7 @@ export function ReportDownload({ gid }: { gid: string }) {
           type="date"
           value={to}
           onChange={(e) => setTo(e.target.value)}
+          supportingText="Día, mes y año"
           error={rangeError ?? apiErr?.fieldMessage('to')}
         />
       </div>
@@ -95,6 +95,6 @@ export function ReportDownload({ gid }: { gid: string }) {
           </a>
         </p>
       )}
-    </Card>
+    </Collapsible>
   );
 }

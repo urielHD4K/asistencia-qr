@@ -151,9 +151,9 @@ async function mockApi(page) {
     if (/^\/groups\/[^/]+$/.test(p)) return json(groups[0]);
     if (p.endsWith('/students')) return json(students);
     if (p.endsWith('/dashboard')) return json(dashboard);
-    if (p.endsWith('/attendance')) return json(attendance);
     if (p.endsWith('/qr')) return json(qr);
     if (/\/sessions$/.test(p)) return json(sessions);
+    if (/^\/groups\/[^/]+\/sessions\/[^/]+\/attendance$/.test(p)) return json(attendance);
     if (p === '/public/sessions') return json({ groupName: 'Programación Web', endsAt: iso(now + 22 * 60000) });
     if (p === '/public/attendance')
       return json({ studentName: 'Ana López Hernández', matricula: 'A001', status: 'PRESENTE', recordedAt: iso(Date.now()) });

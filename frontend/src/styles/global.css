@@ -52,6 +52,9 @@ code {
   background: var(--md-sys-color-surface-container-highest);
 }
 
+[hidden] {
+  display: none !important;
+}
 .muted {
   color: var(--md-sys-color-on-surface-variant);
 }

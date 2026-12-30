@@ -117,7 +117,7 @@ describe('GroupDetailPage CSV import', () => {
     renderAt('/groups/g1');
 
     const file = new File(['matricula,nombre,correo\n'], 'alumnos.csv', { type: 'text/csv' });
-    fireEvent.change(await screen.findByLabelText('Archivo CSV'), { target: { files: [file] } });
+    fireEvent.change(await screen.findByLabelText('Elegir archivo CSV'), { target: { files: [file] } });
     fireEvent.click(screen.getByRole('button', { name: 'Importar' }));
 
     const summary = await screen.findByLabelText('Resumen de importación');
@@ -138,7 +138,7 @@ describe('GroupDetailPage CSV import', () => {
     });
     renderAt('/groups/g1');
     const file = new File(['x'], 'alumnos.txt', { type: 'text/plain' });
-    fireEvent.change(await screen.findByLabelText('Archivo CSV'), { target: { files: [file] } });
+    fireEvent.change(await screen.findByLabelText('Elegir archivo CSV'), { target: { files: [file] } });
     expect(await screen.findByText('El archivo debe tener extensión .csv.')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Importar' })).toBeDisabled();
   });

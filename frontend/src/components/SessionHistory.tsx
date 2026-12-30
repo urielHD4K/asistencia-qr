@@ -10,6 +10,7 @@ import type {
   SessionPageResponse,
 } from '../api/types';
 import { groupKeys } from '../hooks/useGroups';
+import { formatDateTime, formatTime } from '../utils/formatDate';
 import { ErrorMessage } from './ErrorMessage';
 import { Button } from './ui/Button';
 import { Card } from './ui/Card';
@@ -18,6 +19,7 @@ import { List, ListItem } from './ui/List';
 import { Loading } from './ui/Progress';
 import { Select } from './ui/Select';
 import { Table } from './ui/Table';
+import styles from './SessionHistory.module.css';
 
 const ATTENDANCE_STATUSES: AttendanceStatus[] = ['PRESENTE', 'RETARDO', 'AUSENTE', 'JUSTIFICADO'];
 const STATUS_LABELS: Record<AttendanceStatus, string> = {
@@ -33,8 +35,6 @@ const STATUS_TONES: Record<AttendanceStatus, ChipTone> = {
   JUSTIFICADO: 'excused',
 };
 
-const dateTimeFmt = new Intl.DateTimeFormat('es-MX', { dateStyle: 'medium', timeStyle: 'short' });
-const timeFmt = new Intl.DateTimeFormat('es-MX', { timeStyle: 'short' });
 
 const attendanceKey = (gid: string, sid: string) =>
   [...groupKeys.sessions(gid), sid, 'attendance'] as const;
@@ -68,9 +68,13 @@ function AttendanceRow({
 
   return (
     <tr>
-      <td data-label="Matrícula">{entry.matricula}</td>
-      <td data-label="Nombre">{entry.name}</td>
-      <td data-label="Estado">
+      <td data-label="Matrícula" className={styles.cMat}>
+        {entry.matricula}
+      </td>
+      <td data-label="Nombre" className={styles.cName}>
+        {entry.name}
+      </td>
+      <td data-label="Estado" className={styles.cState}>
         <span className="row">
           {pending ? (
             <Chip variant="status">Pendiente</Chip>
@@ -86,10 +90,10 @@ function AttendanceRow({
           )}
         </span>
       </td>
-      <td data-label="Hora">
-        {entry.recordedAt ? timeFmt.format(new Date(entry.recordedAt)) : '—'}
+      <td data-label="Hora" className={styles.cTime}>
+        {formatTime(entry.recordedAt)}
       </td>
-      <td data-label="Corregir">
+      <td data-label="Corregir" className={styles.cFix}>
         <Select
           aria-label={`Corregir estado de ${entry.matricula}`}
           value={pending ? '' : entry.status}
@@ -124,7 +128,7 @@ function SessionAttendance({ gid, sid }: { gid: string; sid: string }) {
   const { entries, sessionStatus } = attendance.data;
   if (entries.length === 0) return <p className="muted">Sin alumnos inscritos.</p>;
   return (
-    <Table stack aria-label="Asistencia de la sesión">
+    <Table stack className={styles.table} aria-label="Asistencia de la sesión">
       <thead>
         <tr>
           <th>Matrícula</th>
@@ -149,7 +153,7 @@ function SessionItem({ gid, session }: { gid: string; session: ClassSessionRespo
   return (
     <ListItem
       icon={open ? 'qr' : 'checkCircle'}
-      headline={<strong>{dateTimeFmt.format(new Date(session.startedAt))}</strong>}
+      headline={<strong>{formatDateTime(session.startedAt)}</strong>}
       supporting={
         <>
           <span>{session.durationMinutes} min</span>

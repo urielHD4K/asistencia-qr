@@ -47,7 +47,7 @@ function useDashboard(gid: string, range: Range) {
   });
 }
 
-const fmt = (p: number | null | undefined) => (p == null ? '—' : `${p.toFixed(1)} %`);
+const fmt = (p: number | null | undefined) => (p == null ? 'â€”' : `${p.toFixed(1)} %`);
 const isLow = (p: number | null | undefined) => p != null && p < LOW_ATTENDANCE;
 
 interface ChartColors {
@@ -74,7 +74,7 @@ function readChartColors(): ChartColors {
   };
 }
 
-/** Colores de la gráfica leídos de las variables CSS del tema; se releen al cambiar claro/oscuro. */
+/** Colores de la grÃ¡fica leÃ­dos de las variables CSS del tema; se releen al cambiar claro/oscuro. */
 function useChartColors(): ChartColors {
   const [colors, setColors] = useState(readChartColors);
   useEffect(() => {
@@ -112,8 +112,8 @@ function RangeFilter({ onApply }: { onApply: (r: Range) => void }) {
   return (
     <Card as="form" variant="outlined" onSubmit={submit} aria-label="Filtrar por fechas" className="stack">
       <div className="form-grid form-grid--2">
-        <TextField label="Desde" type="date" value={from} onChange={(e) => setFrom(e.target.value)} />
-        <TextField label="Hasta" type="date" value={to} onChange={(e) => setTo(e.target.value)} />
+        <TextField label="Desde" type="date" supportingText="DÃ­a, mes y aÃ±o" value={from} onChange={(e) => setFrom(e.target.value)} />
+        <TextField label="Hasta" type="date" supportingText="DÃ­a, mes y aÃ±o" value={to} onChange={(e) => setTo(e.target.value)} />
       </div>
       {error && <Banner tone="error">{error}</Banner>}
       <div className="actions actions--inline">
@@ -136,7 +136,7 @@ function sortRows(rows: StudentRow[], key: SortKey, asc: boolean): StudentRow[] 
   return asc ? sorted : sorted.reverse();
 }
 
-const truncate = (s: string, n: number) => (s.length > n ? `${s.slice(0, n - 1)}…` : s);
+const truncate = (s: string, n: number) => (s.length > n ? `${s.slice(0, n - 1)}â€¦` : s);
 
 export default function DashboardPage() {
   const { gid = '' } = useParams();
@@ -154,7 +154,7 @@ export default function DashboardPage() {
       setAsc(true);
     }
   };
-  const sortIndicator = (key: SortKey) => (sortKey === key ? (asc ? ' ▲' : ' ▼') : '');
+  const sortIndicator = (key: SortKey) => (sortKey === key ? (asc ? ' â–²' : ' â–¼') : '');
   const ariaSort = (key: SortKey) =>
     sortKey === key ? (asc ? 'ascending' : 'descending') : 'none';
 
@@ -174,7 +174,7 @@ export default function DashboardPage() {
       </div>
       <h1>Dashboard de asistencia</h1>
       <RangeFilter onApply={setRange} />
-      {dashboard.isPending && <Loading>Cargando…</Loading>}
+      {dashboard.isPending && <Loading>Cargandoâ€¦</Loading>}
       <ErrorMessage error={dashboard.error} />
       {data && (
         <>
@@ -229,7 +229,7 @@ export default function DashboardPage() {
             <Table stack className={styles.table}>
               <thead>
                 <tr>
-                  <th>Matrícula</th>
+                  <th>MatrÃ­cula</th>
                   <th aria-sort={ariaSort('name')}>
                     <button type="button" onClick={() => toggleSort('name')}>
                       Nombre{sortIndicator('name')}
@@ -252,7 +252,7 @@ export default function DashboardPage() {
                   const low = isLow(s.percentage);
                   return (
                     <tr key={s.matricula} data-low={low || undefined}>
-                      <td data-label="Matrícula" className={styles.cMat}>
+                      <td data-label="MatrÃ­cula" className={styles.cMat}>
                         {s.matricula}
                       </td>
                       <td data-label="Nombre" className={styles.cName}>
@@ -297,15 +297,15 @@ export default function DashboardPage() {
                 className={styles.chart}
                 style={{ height: Math.max(240, chartData.length * 36 + 72) }}
                 role="img"
-                aria-label="Gráfica de asistencia por alumno"
+                aria-label="GrÃ¡fica de asistencia por alumno"
               >
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart
                     data={chartData}
                     layout="vertical"
-                    margin={{ top: 8, right: 24, bottom: 8, left: 0 }}
+                    margin={{ top: 28, right: 24, bottom: 8, left: 0 }}
                   >
-                    <CartesianGrid strokeDasharray="3 3" stroke={colors.grid} horizontal={false} />
+                    <CartesianGrid stroke={colors.grid} strokeOpacity={0.35} horizontal={false} />
                     <XAxis
                       type="number"
                       domain={[0, 100]}
@@ -335,8 +335,17 @@ export default function DashboardPage() {
                     <ReferenceLine
                       x={LOW_ATTENDANCE}
                       stroke={colors.line}
-                      strokeDasharray="4 4"
-                      label={{ value: '80 %', fill: colors.text, fontSize: 12, position: 'top' }}
+                      strokeWidth={3}
+                      strokeDasharray="8 4"
+                      ifOverflow="visible"
+                      label={{
+                        value: 'Meta 80 %',
+                        fill: colors.line,
+                        fontSize: 12,
+                        fontWeight: 700,
+                        position: 'insideTopRight',
+                        offset: 6,
+                      }}
                     />
                     <Bar dataKey="percentage" name="Asistencia" radius={[0, 4, 4, 0]} isAnimationActive={false}>
                       {chartData.map((d, i) => (
@@ -350,7 +359,7 @@ export default function DashboardPage() {
                 </ResponsiveContainer>
               </div>
               <p className="md-body-small muted">
-                Barras en rojo: alumnos por debajo de 80 %. La línea punteada marca el 80 %.
+                Barras en rojo: alumnos por debajo de 80 %. La lÃ­nea gruesa discontinua marca la meta de 80 %.
               </p>
             </Card>
           )}

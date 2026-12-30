@@ -10,10 +10,13 @@ import { Banner } from '../components/ui/Banner';
 import { Button, ButtonLink } from '../components/ui/Button';
 import { Card } from '../components/ui/Card';
 import { Dialog } from '../components/ui/Dialog';
+import { List, ListItem } from '../components/ui/List';
+import { Menu } from '../components/ui/Menu';
 import { Loading } from '../components/ui/Progress';
 import { Snackbar } from '../components/ui/Snackbar';
 import { Table } from '../components/ui/Table';
 import { TextField } from '../components/ui/TextField';
+import { useIsCompact } from '../hooks/useIsCompact';
 import { findOpenSession, useGroup, useStartSession } from '../hooks/useGroups';
 import {
   useAddStudent,
@@ -114,6 +117,7 @@ function StartSessionForm({ gid }: { gid: string }) {
 const EMPTY_STUDENT: AddStudentRequest = { matricula: '', name: '', email: '' };
 
 function StudentsSection({ gid }: { gid: string }) {
+  const compact = useIsCompact();
   const students = useStudents(gid);
   const add = useAddStudent(gid);
   const remove = useRemoveStudent(gid);
@@ -233,7 +237,32 @@ function StudentsSection({ gid }: { gid: string }) {
       {students.isPending && <Loading>Cargando alumnos…</Loading>}
       <ErrorMessage error={students.error} />
       {students.data && sorted.length === 0 && <p className="muted">Sin alumnos inscritos.</p>}
-      {sorted.length > 0 && (
+      {sorted.length > 0 && compact && (
+        <List aria-label="Alumnos inscritos">
+          {sorted.map((s) => (
+            <ListItem
+              key={s.matricula}
+              dense
+              headline={s.name}
+              supporting={`${s.matricula} · ${s.email}`}
+              trailing={
+                <Menu
+                  label={`Acciones de ${s.name}`}
+                  actions={[
+                    { label: 'Dar de baja', onSelect: () => setPending({ kind: 'remove', student: s }) },
+                    {
+                      label: 'Eliminar datos',
+                      danger: true,
+                      onSelect: () => setPending({ kind: 'anonymize', student: s }),
+                    },
+                  ]}
+                />
+              }
+            />
+          ))}
+        </List>
+      )}
+      {sorted.length > 0 && !compact && (
         <Table stack aria-label="Alumnos inscritos">
           <thead>
             <tr>

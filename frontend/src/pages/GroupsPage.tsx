@@ -128,7 +128,7 @@ export default function GroupsPage() {
                       </Link>
                     </h2>
                     <p className="muted wrap-anywhere">
-                      {g.subject} · {g.period}
+                      {g.subject} · <span className={styles.period}>{g.period}</span>
                     </p>
                   </div>
                   {low && (
