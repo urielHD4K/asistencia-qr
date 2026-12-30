@@ -172,15 +172,15 @@ docker-compose.yml  DynamoDB Local, S3Mock y backend con perfil local
 
 **Por qué single-table.** Todos los accesos parten de una entidad dueña conocida (profesor, grupo, sesión o alumno), y las escrituras críticas necesitan transacciones entre entidades: grupo con candado de nombre, sesión con candado de sesión abierta, asistencia con candado de dispositivo. Con una tabla, cada pantalla se resuelve en una o dos consultas y SAM declara un solo recurso con un solo permiso IAM. El costo es un modelo menos obvio de leer, que se mitiga con prefijos explícitos y la tabla de patrones de acceso del [ADR 0002](docs/adr/0002-dynamodb-single-table.md).
 
-**Por qué React.** El panel necesita ruteo, sesión de Cognito, formularios y gráficas. Con React, Amplify Auth y Recharts eso es poco código propio. La página pública del alumno es una ruta cargada aparte para que pese menos de 80 KB gzip en celulares con mala señal.
+**Por qué React.** El panel necesita ruteo, sesión de Cognito, formularios y gráficas. Con React, Amplify Auth y Recharts eso es poco código propio. La página pública del alumno es una ruta cargada aparte que no descarga el panel ni Recharts: unos 110 KB gzip de HTML, JS y CSS, pensando en celulares con mala señal.
 
 ## Calidad
 
-- **Backend:** 241 pruebas unitarias y 33 de integración con Testcontainers (DynamoDB Local y S3Mock): transacciones, escrituras condicionales concurrentes, cascada, anonimización, paginación y URLs prefirmadas.
-- **Propiedades:** 18 propiedades con jqwik, 100 intentos cada una: round trip e integridad del token, clasificación por tiempo, parser CSV, registro único, rate limit, cálculo de porcentajes, aislamiento entre profesores, enmascaramiento de logs y una matrícula por dispositivo.
-- **Cobertura (JaCoCo, instrucciones):** 99 % en `service` y 97 % en `util`. El build falla por debajo de 80 % de líneas.
+- **Backend:** 242 pruebas unitarias y 33 de integración con Testcontainers (DynamoDB Local y S3Mock): transacciones, escrituras condicionales concurrentes, cascada, anonimización, paginación y URLs prefirmadas.
+- **Propiedades:** las 18 propiedades del diseño, en 22 pruebas jqwik de 100 a 300 intentos cada una: round trip e integridad del token, clasificación por tiempo, parser CSV, registro único, rate limit, cálculo de porcentajes, aislamiento entre profesores, enmascaramiento de logs y una matrícula por dispositivo.
+- **Cobertura (JaCoCo):** `service` 99 % de instrucciones y 98 % de líneas; `util` 97 % de instrucciones y 95 % de líneas. El build falla por debajo de 80 % de líneas.
 - **Estilo y arquitectura:** Spotless y Checkstyle en el build; ArchUnit verifica que los controllers solo usen services, que solo `repository` importe el SDK de DynamoDB y que `service` no dependa de HTTP ni servlets.
-- **Frontend:** Vitest + React Testing Library, ESLint y Prettier.
+- **Frontend:** 60 pruebas con Vitest + React Testing Library, ESLint y Prettier.
 - **CI:** [backend.yml](.github/workflows/backend.yml) (build, pruebas, cobertura), [frontend.yml](.github/workflows/frontend.yml) (lint, pruebas, build), [security.yml](.github/workflows/security.yml) (Gitleaks, OWASP Dependency-Check con CVSS ≥ 7, `npm audit`) y `deploy.yml` (manual, con OIDC).
 
 ## Ejecutar en local
@@ -234,7 +234,7 @@ Con tráfico de demo (menos de 10 000 peticiones al mes) el costo esperado es de
 | [API Gateway HTTP API](https://aws.amazon.com/api-gateway/pricing/) | 1 millón de llamadas al mes durante 12 meses | 0 USD; después ~1 USD por millón |
 | [DynamoDB](https://aws.amazon.com/dynamodb/pricing/) bajo demanda | 25 GB de almacenamiento | 0 USD |
 | [CloudFront](https://aws.amazon.com/cloudfront/pricing/) | 1 TB de transferencia y 10 millones de peticiones al mes | 0 USD |
-| [Cognito](https://aws.amazon.com/cognito/pricing/) | Usuarios activos mensuales del nivel Lite incluidos | 0 USD |
+| [Cognito](https://aws.amazon.com/cognito/pricing/) | 10 000 usuarios activos mensuales en el nivel Lite (el que usa el User Pool) | 0 USD |
 | S3, SSM Parameter Store estándar, CloudWatch (7 días de retención), SNS | Capas gratuitas | 0 a 0.10 USD |
 
 Las cifras se tomaron de las páginas oficiales enlazadas; revísalas antes de desplegar porque AWS las cambia.
@@ -263,11 +263,11 @@ Vacía los buckets (incluidas versiones), borra el stack de CloudFormation (Lamb
 
 ## Aprendizajes
 
-- **El jar sombreado perdía `spring.factories`.** Al combinar dependencias, los archivos `META-INF` de Spring se sobrescribían entre sí y la aplicación no arrancaba en Lambda aunque funcionaba en local. Hubo que fusionarlos con transformers del plugin de empaquetado.
-- **El autorizador JWT rechazaba el preflight CORS.** Los `OPTIONS` del navegador no llevan token y recibían 401. La solución fue dejar CORS en API Gateway, que responde el preflight sin autorizador y sin invocar la Lambda.
-- **Una librería volcaba tokens de credenciales en los logs.** Con nivel DEBUG, una dependencia escribía cabeceras con credenciales temporales. Se subió su nivel de log y se añadió el enmascarador de datos sensibles.
-- **El rate limit por IP no servía detrás del NAT escolar.** Todo un salón sale por la misma IP, así que un límite bajo por IP bloqueaba a alumnos legítimos. Se cambió a límite por dispositivo con un techo alto por IP (ADR 0011).
-- **SnapStart bajó el arranque en frío de ~12 s a ~1.5 s.** Leer la clave de SSM antes del snapshot evita repetir esa llamada en cada arranque.
+- **El jar sombreado perdía `spring.factories`.** El `AppendingTransformer` de maven-shade concatenaba los `META-INF/spring.factories` de cada dependencia; las claves quedaban duplicadas, ganaba la última y se perdía `ConfigDataEnvironmentPostProcessor`. Sin él no se cargaba `application.yml` y la Lambda fallaba al iniciar, aunque en local funcionaba. Se resolvió con `PropertiesMergingResourceTransformer` de Spring Boot.
+- **El autorizador JWT rechazaba el preflight CORS.** La ruta `ANY /api/v1/{proxy+}` también atrapaba `OPTIONS`, y el navegador no manda token en el preflight, así que recibía 401. Una ruta `OPTIONS` explícita sin autorizador deja que API Gateway responda con su configuración CORS.
+- **El arranque de Lambda volcaba credenciales en los logs.** `AwsSpringWebRuntimeInitializer` imprimía en nivel INFO todas las variables de entorno, incluidas `AWS_CONTAINER_AUTHORIZATION_TOKEN` y `AWS_LAMBDA_METADATA_TOKEN`. Se subió ese logger a WARN. Después se agregó el request ID de Lambda a cada línea de log y se ajustó el enmascarador para no ocultarlo y sí ocultar la IP del cliente.
+- **Un límite bajo por IP bloquearía a un salón entero.** Los alumnos de un salón suelen salir a internet por la misma IP (NAT), así que 10 intentos por minuto por IP no alcanzan. Se cambió a 10 por dispositivo con un techo de 300 por IP, y la prueba de concurrencia ahora registra a 100 alumnos desde una sola IP (ADR 0011).
+- **SnapStart evita la inicialización de Spring en cada arranque en frío.** En CloudWatch, la inicialización completa tarda 11 a 12 s y la restauración del snapshot 0.5 a 1.7 s. La clave HMAC se lee de SSM durante la inicialización, así queda dentro del snapshot.
 - **Single-table obliga a empezar por los patrones de acceso.** Listar las consultas antes de las entidades dio claves que resuelven cada pantalla en una o dos llamadas.
 - **Las transacciones condicionales resuelven la concurrencia sin bloqueos.** `attribute_not_exists` en un `TransactWrite` garantiza un registro por alumno y por dispositivo aunque lleguen 100 peticiones simultáneas.
 
