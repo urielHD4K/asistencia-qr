@@ -50,3 +50,19 @@ Otras salidas: `UserPoolIssuer` (issuer del autorizador JWT), `FrontendUrl`, `Fr
 ## Secretos
 
 El repositorio no contiene secretos. La clave HMAC para firmar los QR vive en SSM Parameter Store (SecureString) y la crea `scripts/deploy` si no existe. Las credenciales de AWS vienen del perfil local o del entorno, nunca de estos archivos.
+
+## Destruir todo
+
+`scripts/destroy.ps1` (Windows) y `scripts/destroy.sh` (bash) borran un ambiente completo en `us-east-1`:
+
+```powershell
+./scripts/destroy.ps1 -DryRun            # dev; solo imprime los pasos
+./scripts/destroy.ps1 dev                # pide escribir "asistenciaqr-dev" para confirmar
+./scripts/destroy.ps1 prod -IncludeRetained -Force
+```
+
+En bash: `scripts/destroy.sh [dev|prod] [--force] [--dry-run] [--include-retained]`.
+
+Pasos: lee los outputs del stack, vacía los buckets (incluidas versiones), ejecuta `aws cloudformation delete-stack` + `wait`, borra el parámetro SSM `/asistenciaqr/<env>/qr-signing-key` y los LogGroups que queden, y verifica con `describe-stacks` y `resourcegroupstaggingapi get-resources` que no quede nada. El Budget forma parte del stack y se borra con él; al terminar se detienen los costos. Si el stack ya no existe, el script limpia SSM y logs y termina bien.
+
+En **prod** la tabla, el bucket web y el User Pool (con DeletionProtection) tienen `DeletionPolicy: Retain` y se conservan. Sin `-IncludeRetained` el script imprime los comandos para borrarlos a mano. Con `-IncludeRetained` desactiva la protección del User Pool y lo borra, borra la tabla y vacía y borra el bucket web. Esto elimina todos los datos y cuentas.
