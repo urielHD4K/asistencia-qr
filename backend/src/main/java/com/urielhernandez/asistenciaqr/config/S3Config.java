@@ -24,9 +24,9 @@ public class S3Config {
    *
    * @param region AWS region
    * @param endpoint optional endpoint override; blank uses the AWS default
-   * @param publicEndpoint optional endpoint used only in presigned URLs, for clients outside
-   *     the network where {@code endpoint} resolves (e.g. the browser with docker compose); blank
-   *     falls back to {@code endpoint}
+   * @param publicEndpoint optional endpoint used only in presigned URLs, for clients outside the
+   *     network where {@code endpoint} resolves (e.g. the browser with docker compose); blank falls
+   *     back to {@code endpoint}
    */
   public S3Config(
       @Value("${app.aws.region}") String region,
