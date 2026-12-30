@@ -63,6 +63,14 @@ describe('DashboardPage', () => {
     expect(screen.getByText('Sesiones cerradas').closest('p')).toHaveTextContent('10');
   });
 
+  it('renders Spanish accents correctly (no mojibake)', async () => {
+    mockFetch(() => json({ groupPercentage: null, closedSessions: 0, students: [student('A001', 'Ana', 90)] }));
+    renderPage();
+    await screen.findByText('Ana');
+    expect(screen.getAllByText('Matrícula').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('Día, mes y año')).toHaveLength(2);
+    expect(document.body.textContent).not.toMatch(/\u00C3|\u00E2\u20AC/);
+  });
   it('shows message when there are no sessions', async () => {
     mockFetch(() => json({ groupPercentage: null, closedSessions: 0, students: [] }));
     renderPage();

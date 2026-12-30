@@ -47,7 +47,7 @@ function useDashboard(gid: string, range: Range) {
   });
 }
 
-const fmt = (p: number | null | undefined) => (p == null ? 'â€”' : `${p.toFixed(1)} %`);
+const fmt = (p: number | null | undefined) => (p == null ? '—' : `${p.toFixed(1)} %`);
 const isLow = (p: number | null | undefined) => p != null && p < LOW_ATTENDANCE;
 
 interface ChartColors {
@@ -74,7 +74,7 @@ function readChartColors(): ChartColors {
   };
 }
 
-/** Colores de la grÃ¡fica leÃ­dos de las variables CSS del tema; se releen al cambiar claro/oscuro. */
+/** Colores de la gráfica leídos de las variables CSS del tema; se releen al cambiar claro/oscuro. */
 function useChartColors(): ChartColors {
   const [colors, setColors] = useState(readChartColors);
   useEffect(() => {
@@ -112,8 +112,8 @@ function RangeFilter({ onApply }: { onApply: (r: Range) => void }) {
   return (
     <Card as="form" variant="outlined" onSubmit={submit} aria-label="Filtrar por fechas" className="stack">
       <div className="form-grid form-grid--2">
-        <TextField label="Desde" type="date" supportingText="DÃ­a, mes y aÃ±o" value={from} onChange={(e) => setFrom(e.target.value)} />
-        <TextField label="Hasta" type="date" supportingText="DÃ­a, mes y aÃ±o" value={to} onChange={(e) => setTo(e.target.value)} />
+        <TextField label="Desde" type="date" supportingText="Día, mes y año" value={from} onChange={(e) => setFrom(e.target.value)} />
+        <TextField label="Hasta" type="date" supportingText="Día, mes y año" value={to} onChange={(e) => setTo(e.target.value)} />
       </div>
       {error && <Banner tone="error">{error}</Banner>}
       <div className="actions actions--inline">
@@ -136,7 +136,7 @@ function sortRows(rows: StudentRow[], key: SortKey, asc: boolean): StudentRow[] 
   return asc ? sorted : sorted.reverse();
 }
 
-const truncate = (s: string, n: number) => (s.length > n ? `${s.slice(0, n - 1)}â€¦` : s);
+const truncate = (s: string, n: number) => (s.length > n ? `${s.slice(0, n - 1)}…` : s);
 
 export default function DashboardPage() {
   const { gid = '' } = useParams();
@@ -154,7 +154,7 @@ export default function DashboardPage() {
       setAsc(true);
     }
   };
-  const sortIndicator = (key: SortKey) => (sortKey === key ? (asc ? ' â–²' : ' â–¼') : '');
+  const sortIndicator = (key: SortKey) => (sortKey === key ? (asc ? ' ▲' : ' ▼') : '');
   const ariaSort = (key: SortKey) =>
     sortKey === key ? (asc ? 'ascending' : 'descending') : 'none';
 
@@ -174,7 +174,7 @@ export default function DashboardPage() {
       </div>
       <h1>Dashboard de asistencia</h1>
       <RangeFilter onApply={setRange} />
-      {dashboard.isPending && <Loading>Cargandoâ€¦</Loading>}
+      {dashboard.isPending && <Loading>Cargando…</Loading>}
       <ErrorMessage error={dashboard.error} />
       {data && (
         <>
@@ -229,7 +229,7 @@ export default function DashboardPage() {
             <Table stack className={styles.table}>
               <thead>
                 <tr>
-                  <th>MatrÃ­cula</th>
+                  <th>Matrícula</th>
                   <th aria-sort={ariaSort('name')}>
                     <button type="button" onClick={() => toggleSort('name')}>
                       Nombre{sortIndicator('name')}
@@ -252,7 +252,7 @@ export default function DashboardPage() {
                   const low = isLow(s.percentage);
                   return (
                     <tr key={s.matricula} data-low={low || undefined}>
-                      <td data-label="MatrÃ­cula" className={styles.cMat}>
+                      <td data-label="Matrícula" className={styles.cMat}>
                         {s.matricula}
                       </td>
                       <td data-label="Nombre" className={styles.cName}>
@@ -297,7 +297,7 @@ export default function DashboardPage() {
                 className={styles.chart}
                 style={{ height: Math.max(240, chartData.length * 36 + 72) }}
                 role="img"
-                aria-label="GrÃ¡fica de asistencia por alumno"
+                aria-label="Gráfica de asistencia por alumno"
               >
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart
@@ -359,7 +359,7 @@ export default function DashboardPage() {
                 </ResponsiveContainer>
               </div>
               <p className="md-body-small muted">
-                Barras en rojo: alumnos por debajo de 80 %. La lÃ­nea gruesa discontinua marca la meta de 80 %.
+                Barras en rojo: alumnos por debajo de 80 %. La línea gruesa discontinua marca la meta de 80 %.
               </p>
             </Card>
           )}
