@@ -30,6 +30,16 @@ env:
   DEPENDENCY_CHECK_VERSION: "12.1.0"
 
 jobs:
+  encoding:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: node scripts/check-encoding.mjs
+
   gitleaks:
     runs-on: ubuntu-latest
     timeout-minutes: 10

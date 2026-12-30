@@ -8,6 +8,7 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "lint": "eslint .",
+    "check:encoding": "node ../scripts/check-encoding.mjs",
     "format": "prettier --write .",
     "test": "vitest",
     "generate:api": "openapi-typescript ../docs/api/openapi.yaml -o src/api/schema.d.ts",

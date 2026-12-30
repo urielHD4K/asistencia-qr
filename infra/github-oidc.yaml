@@ -1,4 +1,4 @@
-﻿AWSTemplateFormatVersion: "2010-09-09"
+AWSTemplateFormatVersion: "2010-09-09"
 Description: >-
   Asistencia QR - proveedor OIDC de GitHub y rol asistenciaqr-github-deploy para
   .github/workflows/deploy.yml. Stack aparte del de la app (asistenciaqr-github-oidc).
