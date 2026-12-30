@@ -225,6 +225,31 @@ Resources:
         RefreshToken: days
       SupportedIdentityProviders: [COGNITO]
 
+  # Dev-only client used exclusively by scripts/smoke-test.*. It enables
+  # ADMIN_USER_PASSWORD_AUTH, which requires IAM credentials
+  # (cognito-idp:AdminInitiateAuth), so the public SPA client stays SRP-only.
+  # Not created in prod to keep the prod attack surface minimal.
+  SmokeUserPoolClient:
+    Type: AWS::Cognito::UserPoolClient
+    Condition: IsDev
+    Properties:
+      ClientName: !Sub asistenciaqr-${Environment}-smoke
+      UserPoolId: !Ref UserPool
+      GenerateSecret: false
+      ExplicitAuthFlows:
+        - ALLOW_ADMIN_USER_PASSWORD_AUTH
+        - ALLOW_REFRESH_TOKEN_AUTH
+      PreventUserExistenceErrors: ENABLED
+      EnableTokenRevocation: true
+      AccessTokenValidity: 15
+      IdTokenValidity: 15
+      RefreshTokenValidity: 1
+      TokenValidityUnits:
+        AccessToken: minutes
+        IdToken: minutes
+        RefreshToken: days
+      SupportedIdentityProviders: [COGNITO]
+
   # -------------------------------------------------------------------------
   # Backend: Lambda function, SnapStart, IAM least privilege, SSM key (task 18.3)
   # -------------------------------------------------------------------------
@@ -394,6 +419,7 @@ Resources:
               issuer: !Sub "https://cognito-idp.${AWS::Region}.amazonaws.com/${UserPool}"
               audience:
                 - !Ref UserPoolClient
+                - !If [IsDev, !Ref SmokeUserPoolClient, !Ref "AWS::NoValue"]
       CorsConfiguration:
         AllowOrigins: !If
           - IsDev
@@ -652,6 +678,10 @@ Outputs:
   UserPoolClientId:
     Description: Cognito SPA client ID (VITE_COGNITO_CLIENT_ID).
     Value: !Ref UserPoolClient
+  SmokeClientId:
+    Condition: IsDev
+    Description: Dev-only Cognito client for scripts/smoke-test (ADMIN_USER_PASSWORD_AUTH).
+    Value: !Ref SmokeUserPoolClient
   UserPoolIssuer:
     Description: JWT issuer for the HTTP API authorizer (task 18.4).
     Value: !Sub "https://cognito-idp.${AWS::Region}.amazonaws.com/${UserPool}"
