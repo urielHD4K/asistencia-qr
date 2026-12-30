@@ -17,6 +17,9 @@
     </encoder>
   </appender>
 
+  <!-- At INFO it dumps every environment variable at init, including
+       AWS_CONTAINER_AUTHORIZATION_TOKEN and AWS_LAMBDA_METADATA_TOKEN. -->
+  <logger name="com.amazonaws.serverless.proxy.spring.AwsSpringWebRuntimeInitializer" level="WARN"/>
   <root level="INFO">
     <appender-ref ref="JSON"/>
   </root>
