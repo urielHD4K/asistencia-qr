@@ -6,4 +6,9 @@ useDefault = true
 description = "Ejemplos ficticios del contrato OpenAPI"
 # El token de ejemplo de docs/api/openapi.yaml es base64url de {"v":1,"sid":"01JH9A0B1C2D3E4F5G6H7J8K9M"}
 # con la firma literal "signature" (c2lnbmF0dXJl). No es un Token_QR válido ni una clave.
-regexes = ['''eyJ2IjoxLCJzaWQiOiIwMUpIOUEwQjFDMkQzRTRGNUc2SDdKOEs5TSJ9\.c2lnbmF0dXJl''']
+# El token de ejemplo de frontend/scripts/capture-screenshots.mjs (mock para las capturas del README)
+# lleva ademas exp y la firma literal "signatura-de-ejemplo" (c2lnbmF0dXJhLWRlLWVqZW1wbG8). Tampoco es valido.
+regexes = [
+  '''eyJ2IjoxLCJzaWQiOiIwMUpIOUEwQjFDMkQzRTRGNUc2SDdKOEs5TSJ9\.c2lnbmF0dXJl''',
+  '''eyJ2IjoxLCJzaWQiOiIwMUpIOUEwQjFDMkQzRTRGNUc2SDdKOEs5TSIsImV4cCI6MTc2NzIyNTYwMH0\.c2lnbmF0dXJhLWRlLWVqZW1wbG8''',
+]
