@@ -1,86 +1,24 @@
 // Capturas y comprobación de desbordamiento horizontal con la API simulada (page.route).
 // Requiere el dev server con VITE_API_URL=http://api.test y Playwright (no es dependencia del proyecto):
-//   npm i --no-save playwright && npx playwright install chromium
+//   npm i --no-save playwright qrcode && npx playwright install chromium
 //   $env:VITE_API_URL='http://api.test'; npm run dev      (otra terminal)
 //   node scripts/capture-screenshots.mjs
 import { mkdirSync } from 'node:fs';
-import { deflateSync } from 'node:zlib';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
+import QRCode from 'qrcode';
 
 const BASE = process.env.BASE_URL ?? 'http://localhost:5173';
 const API = 'http://api.test';
 const OUT = resolve(dirname(fileURLToPath(import.meta.url)), '../../docs/images');
 mkdirSync(OUT, { recursive: true });
 
-// --- PNG pseudo-QR (no escaneable; solo para la captura) -------------------------------------
-function crc32(buf) {
-  let c,
-    crc = ~0;
-  for (let n = 0; n < buf.length; n++) {
-    c = (crc ^ buf[n]) & 0xff;
-    for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
-    crc = (crc >>> 8) ^ c;
-  }
-  return ~crc >>> 0;
-}
-function chunk(type, data) {
-  const len = Buffer.alloc(4);
-  len.writeUInt32BE(data.length);
-  const td = Buffer.concat([Buffer.from(type), data]);
-  const crc = Buffer.alloc(4);
-  crc.writeUInt32BE(crc32(td));
-  return Buffer.concat([len, td, crc]);
-}
-function fakeQrPng(modules = 33, scale = 10) {
-  let seed = 7;
-  const rnd = () => ((seed = (seed * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff);
-  const m = Array.from({ length: modules }, () => Array.from({ length: modules }, () => rnd() > 0.5));
-  const finder = (r0, c0) => {
-    for (let r = -1; r <= 7; r++)
-      for (let c = -1; c <= 7; c++) {
-        const rr = r0 + r,
-          cc = c0 + c;
-        if (rr < 0 || cc < 0 || rr >= modules || cc >= modules) continue;
-        const edge = r === 0 || r === 6 || c === 0 || c === 6;
-        const core = r >= 2 && r <= 4 && c >= 2 && c <= 4;
-        m[rr][cc] = r >= 0 && r <= 6 && c >= 0 && c <= 6 && (edge || core);
-      }
-  };
-  finder(0, 0);
-  finder(0, modules - 7);
-  finder(modules - 7, 0);
-  const size = (modules + 8) * scale;
-  const rows = [];
-  for (let y = 0; y < size; y++) {
-    const row = Buffer.alloc(1 + size, 255);
-    row[0] = 0;
-    for (let x = 0; x < size; x++) {
-      const r = Math.floor(y / scale) - 4,
-        c = Math.floor(x / scale) - 4;
-      if (r >= 0 && c >= 0 && r < modules && c < modules && m[r][c]) row[1 + x] = 0;
-    }
-    rows.push(row);
-  }
-  const ihdr = Buffer.alloc(13);
-  ihdr.writeUInt32BE(size, 0);
-  ihdr.writeUInt32BE(size, 4);
-  ihdr[8] = 8;
-  ihdr[9] = 0; // escala de grises
-  return Buffer.concat([
-    Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
-    chunk('IHDR', ihdr),
-    chunk('IDAT', deflateSync(Buffer.concat(rows))),
-    chunk('IEND', Buffer.alloc(0)),
-  ]).toString('base64');
-}
-
 // --- Datos simulados -------------------------------------------------------------------------
 const now = Date.now();
 const iso = (ms) => new Date(ms).toISOString();
 const groups = [
-  { id: 'g1', name: 'Programación Web', subject: 'Desarrollo de aplicaciones', period: '2026-1', createdAt: iso(now), attendancePercentage: 92.5 },
+  { id: 'g1', name: 'Programación Web', subject: 'Desarrollo de aplicaciones', period: '2026-1', createdAt: iso(now), attendancePercentage: 80.6 },
   { id: 'g2', name: 'Bases de Datos Avanzadas para Ingeniería de Software', subject: 'Bases de datos', period: '2026-1', createdAt: iso(now), attendancePercentage: 68.4 },
   { id: 'g3', name: 'Redes', subject: 'Redes de computadoras', period: '2026-1', createdAt: iso(now), attendancePercentage: null },
 ];
@@ -92,24 +30,27 @@ const students = [
   ['E005', 'Elena Torres', 'elena@example.com'],
   ['F006', 'Fernando Ruiz', 'fer@example.com'],
 ].map(([matricula, name, email]) => ({ matricula, name, email, enrolledAt: iso(now) }));
-const pcts = [96, 58.5, 82, 100, 74, 90];
+// [presente, retardo, ausente, justificado] por alumno, suman 12 sesiones cerradas.
+// Porcentaje = (presente + retardo + justificado) / sesiones, como define la API.
+const counts = [[9, 1, 1, 1], [5, 1, 5, 1], [8, 1, 2, 1], [10, 1, 1, 0], [7, 1, 3, 1], [9, 0, 2, 1]];
+const pct = ([p, l, , j]) => Math.round(((p + l + j) / 12) * 1000) / 10;
 const dashboard = {
-  groupPercentage: 83.4,
+  groupPercentage: Math.round((counts.reduce((s, c) => s + pct(c), 0) / counts.length) * 10) / 10,
   closedSessions: 12,
   students: students.map((s, i) => ({
     matricula: s.matricula,
     name: s.name,
-    present: Math.round(pcts[i] / 10),
-    late: 1,
-    absent: 12 - Math.round(pcts[i] / 10) - 1,
-    excused: i === 3 ? 0 : 1,
+    present: counts[i][0],
+    late: counts[i][1],
+    absent: counts[i][2],
+    excused: counts[i][3],
     sessions: 12,
-    percentage: pcts[i],
+    percentage: pct(counts[i]),
   })),
 };
 const sessions = {
   items: [
-    { id: 's1', startedAt: iso(now - 600000), endsAt: iso(now + 900000), durationMinutes: 15, lateThresholdMinutes: 3, status: 'OPEN', closedAt: null, blockedAttempts: 2 },
+    { id: 's1', startedAt: iso(now - 690000), endsAt: iso(now + 3.5 * 60000), durationMinutes: 15, lateThresholdMinutes: 3, status: 'OPEN', closedAt: null, blockedAttempts: 2 },
     { id: 's2', startedAt: iso(now - 86400000), endsAt: iso(now - 86400000 + 300000), durationMinutes: 5, lateThresholdMinutes: 3, status: 'CLOSED', closedAt: iso(now - 86000000), blockedAttempts: 0 },
   ],
   nextCursor: null,
@@ -124,12 +65,14 @@ const attendance = {
     manual: i === 3,
   })),
 };
+const QR_URL = 'https://djfle57ngcj9f.cloudfront.net/r?t=eyJ2IjoxLCJzaWQiOiIwMUpIOUEwQjFDMkQzRTRGNUc2SDdKOEs5TSIsImV4cCI6MTc2NzIyNTYwMH0.c2lnbmF0dXJhLWRlLWVqZW1wbG8';
+const qrPng = await QRCode.toBuffer(QR_URL, { type: 'png', width: 360, margin: 2, errorCorrectionLevel: 'M' });
 const qr = {
-  token: 'tok1',
-  url: 'https://asistencia.example.com/r?t=tok1',
-  pngBase64: fakeQrPng(),
+  token: 'eyJ2IjoxLCJzaWQiOiIwMUpIOUEwQjFDMkQzRTRGNUc2SDdKOEs5TSIsImV4cCI6MTc2NzIyNTYwMH0.c2lnbmF0dXJhLWRlLWVqZW1wbG8',
+  url: QR_URL,
+  pngBase64: qrPng.toString('base64'),
   expiresAt: iso(now + 30000),
-  sessionEndsAt: iso(now + 12 * 60000 + 34000),
+  sessionEndsAt: iso(now + 3.5 * 60000),
   attendeeCount: 18,
   blockedAttempts: 2,
 };
@@ -147,16 +90,16 @@ async function mockApi(page) {
     const p = url.pathname.replace(/^\/api\/v1/, '');
     const json = (body, status = 200) =>
       route.fulfill({ status, headers: { ...cors, 'content-type': 'application/json' }, body: JSON.stringify(body) });
+    if (p === '/public/sessions') return json({ groupName: 'Programación Web', endsAt: iso(Date.now() + 3.5 * 60000) });
+    if (p === '/public/attendance')
+      return json({ studentName: 'Ana López Hernández', matricula: 'A001', status: 'PRESENTE', recordedAt: iso(Date.now()) });
     if (p === '/groups') return json(groups);
     if (/^\/groups\/[^/]+$/.test(p)) return json(groups[0]);
     if (p.endsWith('/students')) return json(students);
     if (p.endsWith('/dashboard')) return json(dashboard);
-    if (p.endsWith('/qr')) return json(qr);
+    if (p.endsWith('/qr')) return json({ ...qr, expiresAt: iso(Date.now() + 30000), sessionEndsAt: iso(Date.now() + 3.5 * 60000) });
     if (/\/sessions$/.test(p)) return json(sessions);
     if (/^\/groups\/[^/]+\/sessions\/[^/]+\/attendance$/.test(p)) return json(attendance);
-    if (p === '/public/sessions') return json({ groupName: 'Programación Web', endsAt: iso(now + 22 * 60000) });
-    if (p === '/public/attendance')
-      return json({ studentName: 'Ana López Hernández', matricula: 'A001', status: 'PRESENTE', recordedAt: iso(Date.now()) });
     return json({ message: 'no mock' }, 404);
   });
 }
