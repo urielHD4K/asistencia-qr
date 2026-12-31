@@ -5,7 +5,9 @@
 Sistema serverless de control de asistencia: el profesor proyecta un QR que cambia cada 30 segundos y los alumnos lo escanean con su celular para registrarse. Java 21, Spring Boot 3, AWS Lambda, DynamoDB, Cognito y SAM.
 
 - **Demo en vivo:** <https://djfle57ngcj9f.cloudfront.net>
-- **API:** <https://j7igc66r2a.execute-api.us-east-1.amazonaws.com> (las rutas viven bajo `/api/v1`)
+- **API:** `https://j7igc66r2a.execute-api.us-east-1.amazonaws.com` (las rutas viven bajo `/api/v1`). El resto de rutas requiere iniciar sesión: sin token responden 401.
+- [Estado de la API](https://j7igc66r2a.execute-api.us-east-1.amazonaws.com/api/v1/public/health)
+- [Documentación de la API (OpenAPI)](docs/api/openapi.yaml) ([verla renderizada](https://editor.swagger.io/?url=https://raw.githubusercontent.com/urielHD4K/asistencia-qr/main/docs/api/openapi.yaml), disponible tras subir los cambios a `main`)
 
 Es un ambiente de demostración (`dev`). Para crear una cuenta de profesor hay que verificar el correo con el código que envía Cognito. Los datos pueden borrarse sin aviso.
 
