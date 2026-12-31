@@ -157,24 +157,30 @@ VITE_ENV=(
   "VITE_COGNITO_USER_POOL_ID=${OUT[UserPoolId]}"
   "VITE_COGNITO_CLIENT_ID=${OUT[UserPoolClientId]}"
   "VITE_COGNITO_REGION=$REGION"
+  "VITE_PUBLIC_URL=${OUT[FrontendUrl]%/}"
 )
 [[ $SKIP_BUILD -eq 0 ]] && run "$FRONTEND_DIR" npm ci
 run "$FRONTEND_DIR" env "${VITE_ENV[@]}" npm run build
 BUCKET="s3://${OUT[FrontendBucketName]}"
 DIST="$FRONTEND_DIR/dist"
-run "$ROOT" aws s3 sync "$DIST" "$BUCKET" --delete --exclude index.html \
+run "$ROOT" aws s3 sync "$DIST" "$BUCKET" --delete --exclude index.html --exclude og-image.png --exclude favicon.svg \
   --cache-control "public,max-age=31536000,immutable" --region "$REGION"
 run "$ROOT" aws s3 cp "$DIST/index.html" "$BUCKET/index.html" \
   --cache-control no-cache --content-type "text/html; charset=utf-8" --region "$REGION"
 
+# Archivos fuera de /assets/ (sin hash en el nombre) pueden cambiar: cache de 1 dia.
+run "$ROOT" aws s3 cp "$DIST/og-image.png" "$BUCKET/og-image.png" \
+  --cache-control "public,max-age=86400" --content-type image/png --region "$REGION"
+run "$ROOT" aws s3 cp "$DIST/favicon.svg" "$BUCKET/favicon.svg" \
+  --cache-control "public,max-age=86400" --content-type image/svg+xml --region "$REGION"
 # 7. CloudFront
 step "7/7 Invalidando la caché de CloudFront (/index.html y /)"
 if [[ $DRY_RUN -eq 1 ]]; then
-  run "$ROOT" aws cloudfront create-invalidation --distribution-id "${OUT[DistributionId]}" --paths /index.html /
+  run "$ROOT" aws cloudfront create-invalidation --distribution-id "${OUT[DistributionId]}" --paths /index.html / /og-image.png /favicon.svg
   [[ $WAIT -eq 1 ]] && run "$ROOT" aws cloudfront wait invalidation-completed --distribution-id "${OUT[DistributionId]}" --id "<id>"
 else
   INV_ID="$(aws cloudfront create-invalidation --distribution-id "${OUT[DistributionId]}" \
-    --paths /index.html / --query Invalidation.Id --output text)"
+    --paths /index.html / /og-image.png /favicon.svg --query Invalidation.Id --output text)"
   if [[ $WAIT -eq 1 ]]; then
     info "Esperando a que termine la invalidación..."
     aws cloudfront wait invalidation-completed --distribution-id "${OUT[DistributionId]}" --id "$INV_ID"

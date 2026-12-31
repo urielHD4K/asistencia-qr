@@ -169,6 +169,7 @@ $viteVars = @{
     VITE_COGNITO_USER_POOL_ID = $out['UserPoolId']
     VITE_COGNITO_CLIENT_ID    = $out['UserPoolClientId']
     VITE_COGNITO_REGION       = $Region
+    VITE_PUBLIC_URL           = "$($out['FrontendUrl'])".TrimEnd('/')
 }
 $bucket = "s3://$($out['FrontendBucketName'])"
 if ($DryRun) {
@@ -185,12 +186,15 @@ try {
     foreach ($k in $saved.Keys) { if ($null -eq $saved[$k]) { Remove-Item "env:$k" -ErrorAction SilentlyContinue } else { Set-Item "env:$k" $saved[$k] } }
 }
 $dist = Join-Path $FrontendDir 'dist'
-Invoke-Cmd aws @('s3', 'sync', $dist, $bucket, '--delete', '--exclude', 'index.html', '--cache-control', 'public,max-age=31536000,immutable', '--region', $Region)
+Invoke-Cmd aws @('s3', 'sync', $dist, $bucket, '--delete', '--exclude', 'index.html', '--exclude', 'og-image.png', '--exclude', 'favicon.svg', '--cache-control', 'public,max-age=31536000,immutable', '--region', $Region)
 Invoke-Cmd aws @('s3', 'cp', (Join-Path $dist 'index.html'), "$bucket/index.html", '--cache-control', 'no-cache', '--content-type', 'text/html; charset=utf-8', '--region', $Region)
 
+# Archivos fuera de /assets/ (sin hash en el nombre) pueden cambiar: caché de 1 día.
+Invoke-Cmd aws @('s3', 'cp', (Join-Path $dist 'og-image.png'), "$bucket/og-image.png", '--cache-control', 'public,max-age=86400', '--content-type', 'image/png', '--region', $Region)
+Invoke-Cmd aws @('s3', 'cp', (Join-Path $dist 'favicon.svg'), "$bucket/favicon.svg", '--cache-control', 'public,max-age=86400', '--content-type', 'image/svg+xml', '--region', $Region)
 # 7. CloudFront ---------------------------------------------------------------
 Write-Step '7/7 Invalidando la caché de CloudFront (/index.html y /)'
-$invId = Invoke-Cmd aws @('cloudfront', 'create-invalidation', '--distribution-id', $out['DistributionId'], '--paths', '/index.html', '/', '--query', 'Invalidation.Id', '--output', 'text') -Capture
+$invId = Invoke-Cmd aws @('cloudfront', 'create-invalidation', '--distribution-id', $out['DistributionId'], '--paths', '/index.html', '/', '/og-image.png', '/favicon.svg', '--query', 'Invalidation.Id', '--output', 'text') -Capture
 if ($Wait) {
     Write-Info 'Esperando a que termine la invalidación...'
     Invoke-Cmd aws @('cloudfront', 'wait', 'invalidation-completed', '--distribution-id', $out['DistributionId'], '--id', "$invId".Trim())
