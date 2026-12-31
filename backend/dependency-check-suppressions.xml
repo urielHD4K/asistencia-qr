@@ -3,32 +3,43 @@
   OWASP Dependency-Check suppressions. Each entry needs a concrete reason and an expiry (until),
   so it is reviewed again. Only add CVEs that cannot be fixed on the Spring Boot 3.x line.
 
-  These Spring Framework CVEs are fixed only in Spring Framework 7.0.x (Spring Boot 4), which is
-  out of scope; the newest 6.2.x (6.2.19) is still affected. Re-check when moving to Boot 4.
+  The Spring Framework CVEs below are real, but fixed only in Spring Framework 7.0.9+ (Spring Boot 4),
+  which is out of scope; 6.2.19 is the newest 6.2.x release and is still affected. Dependency-Check
+  matches them through the spring_framework CPE, so every org.springframework jar (spring-core,
+  spring-beans, spring-web, spring-webmvc...) reports all of them, whichever module holds the bug.
+  The rules therefore cover all Spring Framework 6.2.x jars. Re-check when moving to Boot 4.
+  `until` uses UTC midnight: an entry stops applying on the previous evening in America/Mexico_City.
 -->
 <suppressions xmlns="https://jeremylong.github.io/DependencyCheck/dependency-suppression.1.3.xsd">
-  <suppress until="2026-12-31Z">
-    <notes>CVE-2026-47884: RCE through XsltView. The backend has no XSLT view, only JSON/PDF/XLSX REST responses.</notes>
-    <packageUrl regex="true">^pkg:maven/org\.springframework/spring-webmvc@.*$</packageUrl>
-    <cve>CVE-2026-47884</cve>
+  <suppress until="2027-06-30Z">
+    <notes>WebFlux, RSocket and Jetty only (CVE-2026-47885 PartEventHttpMessageReader, CVE-2026-47888 RSocket SETUP frame, CVE-2026-47889 Jetty 12 cookies, CVE-2026-47891 Aalto XML, CVE-2026-47892 functional endpoint pre-flight, CVE-2026-47893 WebFlux WebSocket). The backend is Spring MVC on a servlet container: no spring-webflux, RSocket, Aalto or Jetty on the classpath.</notes>
+    <packageUrl regex="true">^pkg:maven/org\.springframework/spring-[a-z-]+@6\.2\..*$</packageUrl>
+    <cve>CVE-2026-47885</cve>
+    <cve>CVE-2026-47888</cve>
+    <cve>CVE-2026-47889</cve>
+    <cve>CVE-2026-47891</cve>
+    <cve>CVE-2026-47892</cve>
+    <cve>CVE-2026-47893</cve>
   </suppress>
-  <suppress until="2026-12-31Z">
-    <notes>CVE-2026-47890 and CVE-2026-59313: SSE stream corruption with view fragments. No SseEmitter or view fragments are used.</notes>
-    <packageUrl regex="true">^pkg:maven/org\.springframework/spring-(webmvc|webflux)@.*$</packageUrl>
+  <suppress until="2027-06-30Z">
+    <notes>CVE-2026-47884 (RCE through XsltView) and CVE-2026-47890 / CVE-2026-59313 (SSE stream corruption with view fragments or the functional web framework). No XSLT view, SseEmitter or RouterFunction is used; responses are JSON, PDF and XLSX from annotated controllers.</notes>
+    <packageUrl regex="true">^pkg:maven/org\.springframework/spring-[a-z-]+@6\.2\..*$</packageUrl>
+    <cve>CVE-2026-47884</cve>
     <cve>CVE-2026-47890</cve>
     <cve>CVE-2026-59313</cve>
   </suppress>
-  <suppress until="2026-12-31Z">
-    <notes>CVE-2026-47889: missing SameSite attribute in WebFlux cookies on Jetty 12. The backend uses neither WebFlux nor Jetty.</notes>
-    <packageUrl regex="true">^pkg:maven/org\.springframework/spring-web@.*$</packageUrl>
-    <cve>CVE-2026-47889</cve>
+  <suppress until="2027-06-30Z">
+    <notes>CVE-2026-47886 (SpEL power operator DoS) and CVE-2026-59283 (SimpleEvaluationContext bypass with the SpEL compiler). The backend never evaluates user-supplied SpEL expressions.</notes>
+    <packageUrl regex="true">^pkg:maven/org\.springframework/spring-[a-z-]+@6\.2\..*$</packageUrl>
+    <cve>CVE-2026-47886</cve>
+    <cve>CVE-2026-59283</cve>
   </suppress>
-  <suppress until="2026-12-31Z">
-    <notes>CVE-2026-59282: unbounded list growth in data binding. Endpoints bind JSON bodies and fixed query parameters, not form data with indexed lists. Fixed only in Spring Framework 7.0.9.</notes>
-    <packageUrl regex="true">^pkg:maven/org\.springframework/spring-beans@.*$</packageUrl>
+  <suppress until="2027-06-30Z">
+    <notes>CVE-2026-59282: unbounded list growth in data binding of user-supplied property paths. Endpoints bind JSON bodies and fixed query parameters, not form data with indexed lists.</notes>
+    <packageUrl regex="true">^pkg:maven/org\.springframework/spring-[a-z-]+@6\.2\..*$</packageUrl>
     <cve>CVE-2026-59282</cve>
   </suppress>
-  <suppress until="2026-12-31Z">
+  <suppress until="2027-06-30Z">
     <notes>CVE-2026-59414: path normalization mismatch authorization bypass. No fixed 3.x release exists. The backend has no spring-security or actuator dependency, so there is no auto-configured path matcher to bypass; access control is the API Gateway Cognito authorizer plus TeacherAuthenticationFilter.</notes>
     <packageUrl regex="true">^pkg:maven/org\.springframework\.boot/spring-boot-autoconfigure@.*$</packageUrl>
     <cve>CVE-2026-59414</cve>
