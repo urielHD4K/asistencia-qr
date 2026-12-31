@@ -338,6 +338,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/public/health": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Estado de la API
+         * @description Responde 200 si la API está en línea. No consulta DynamoDB ni expone datos internos.
+         */
+        get: operations["getHealth"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/public/sessions": {
         parameters: {
             query?: never;
@@ -370,7 +390,7 @@ export interface paths {
         /**
          * Registrar asistencia del alumno
          * @description Registra la asistencia con el Token_QR vigente. Cada Id_Dispositivo puede registrar
-         *     una sola matrícula por sesión. Límite de 10 intentos por minuto por IP.
+         *     una sola matrícula por sesión. Límite de 10 intentos por minuto por Id_Dispositivo y de 300 por minuto por IP.
          */
         post: operations["registerAttendance"];
         delete?: never;
@@ -553,6 +573,19 @@ export interface components {
             expiresAt: string;
             fileName: string;
         };
+        HealthResponse: {
+            /** @enum {string} */
+            status: "ok";
+            /** @example asistenciaqr */
+            service: string;
+            /** @description Versión del backend desplegado. */
+            version: string;
+            /**
+             * Format: date-time
+             * @description Hora del servidor en UTC.
+             */
+            time: string;
+        };
         PublicSessionInfo: {
             groupName: string;
             /** Format: date-time */
@@ -635,7 +668,7 @@ export interface components {
                 "application/json": components["schemas"]["ApiError"];
             };
         };
-        /** @description Más de 10 intentos por minuto desde la misma IP. */
+        /** @description Más de 10 intentos por minuto desde el mismo Id_Dispositivo o más de 300 desde la misma IP. */
         RateLimited: {
             headers: {
                 [name: string]: unknown;
@@ -1233,6 +1266,35 @@ export interface operations {
             400: components["responses"]["ValidationError"];
             401: components["responses"]["Unauthorized"];
             404: components["responses"]["NotFound"];
+            500: components["responses"]["InternalError"];
+        };
+    };
+    getHealth: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description API en línea. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": "ok",
+                     *       "service": "asistenciaqr",
+                     *       "version": "0.1.0-SNAPSHOT",
+                     *       "time": "2026-12-30T18:55:21.123Z"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["HealthResponse"];
+                };
+            };
             500: components["responses"]["InternalError"];
         };
     };

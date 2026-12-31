@@ -611,6 +611,27 @@ paths:
         '500':
           $ref: '#/components/responses/InternalError'
 
+  /api/v1/public/health:
+    get:
+      tags: [Público]
+      operationId: getHealth
+      summary: Estado de la API
+      description: Responde 200 si la API está en línea. No consulta DynamoDB ni expone datos internos.
+      security: []
+      responses:
+        '200':
+          description: API en línea.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthResponse'
+              example:
+                status: ok
+                service: asistenciaqr
+                version: 0.1.0-SNAPSHOT
+                time: '2026-12-30T18:55:21.123Z'
+        '500':
+          $ref: '#/components/responses/InternalError'
   /api/v1/public/sessions:
     get:
       tags: [Público]
@@ -1049,6 +1070,23 @@ components:
         fileName:
           type: string
 
+    HealthResponse:
+      type: object
+      required: [status, service, version, time]
+      properties:
+        status:
+          type: string
+          enum: [ok]
+        service:
+          type: string
+          example: asistenciaqr
+        version:
+          type: string
+          description: Versión del backend desplegado.
+        time:
+          type: string
+          format: date-time
+          description: Hora del servidor en UTC.
     PublicSessionInfo:
       type: object
       required: [groupName, endsAt]
