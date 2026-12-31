@@ -7,7 +7,7 @@ import { Banner } from '../components/ui/Banner';
 import { Button } from '../components/ui/Button';
 import { Icon } from '../components/ui/Icon';
 import { TextField } from '../components/ui/TextField';
-import { formatTime } from '../utils/formatDate';
+import { formatTime, parseInstant } from '../utils/formatDate';
 import styles from './register/RegisterPage.module.css';
 
 const MATRICULA_RE = /^[A-Z0-9]{4,20}$/;
@@ -36,8 +36,11 @@ function registerErrorMessage(err: unknown): string {
   }
 }
 
-function remainingText(endsAt: string, now: number): string {
-  const minutes = Math.ceil((new Date(endsAt).getTime() - now) / 60000);
+/** Remaining-time line, or null when endsAt is missing or not a valid instant. */
+function remainingText(endsAt: string | null | undefined, now: number): string | null {
+  const end = parseInstant(endsAt);
+  if (!end) return null;
+  const minutes = Math.ceil((end.getTime() - now) / 60000);
   if (minutes <= 0) return 'La clase está por terminar';
   return minutes === 1 ? 'Queda 1 minuto de clase' : `Quedan ${minutes} minutos de clase`;
 }
@@ -112,6 +115,7 @@ export default function RegisterPage() {
     }
   }
 
+  const remaining = session.kind === 'ready' ? remainingText(session.info.endsAt, now) : null;
   let content;
   if (!token) {
     content = (
@@ -142,7 +146,7 @@ export default function RegisterPage() {
         {session.kind === 'ready' ? (
           <div className={styles.group}>
             <h2>{session.info.groupName}</h2>
-            <p>{remainingText(session.info.endsAt, now)}</p>
+            {remaining && <p>{remaining}</p>}
           </div>
         ) : (
           <Banner tone="error">{session.message}</Banner>

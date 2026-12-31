@@ -78,6 +78,15 @@ describe('deviceId (6.10)', () => {
 });
 
 describe('RegisterPage', () => {
+  it('hides the remaining-time line when endsAt is missing or invalid', async () => {
+    for (const body of [{ groupName: 'Programación Web' }, { groupName: 'Programación Web', endsAt: 'no-es-fecha' }]) {
+      mockFetch(() => json({}), () => json(body));
+      const { unmount } = renderAt();
+      await screen.findByRole('heading', { name: 'Programación Web' });
+      expect(document.body).not.toHaveTextContent(/NaN|minuto/);
+      unmount();
+    }
+  });
   it('shows invalid link without token', () => {
     mockFetch(() => json({}));
     renderAt('/r');
