@@ -28,7 +28,8 @@ $UserName = "smoke-$Stamp@example.com"
 $Steps = @(
     'Frontend GET / -> 200 HTML', 'Crear grupo -> 201', 'Agregar alumno -> 201', 'Iniciar sesión (2 min) -> 201',
     'Pedir QR -> 200', 'GET /public/sessions -> 200', 'POST /public/attendance -> 201', 'Repetir asistencia -> 409',
-    'Dashboard -> 200', 'Reporte XLSX -> 201', 'Descargar reporte -> 200', 'Sin token -> 401', 'Preflight CORS -> 200'
+    'Dashboard -> 200', 'Reporte XLSX -> 201', 'Descargar reporte -> 200', 'Sin token -> 401', 'Preflight CORS -> 200',
+    'GET /public/health -> 200 status ok'
 )
 
 Write-Host "Ambiente: $Environment | Stack: $StackName | Región: $Region"
@@ -184,6 +185,12 @@ try {
         if ($r.Response.Headers.Contains('Access-Control-Allow-Origin')) { $allow = ($r.Response.Headers.GetValues('Access-Control-Allow-Origin') -join ',') }
         if ($allow -ne $Front -and $allow -ne '*') { throw "Access-Control-Allow-Origin='$allow'" }
         "HTTP $($r.Status), origin permitido"
+    }
+    Test-Step $Steps[13] {
+        $r = Send-Http GET "$Api/public/health"
+        Assert-Status $r 200 | Out-Null
+        if (($r.Text | ConvertFrom-Json).status -ne 'ok') { throw "status distinto de ok: $($r.Text)" }
+        "HTTP 200, status ok"
     }
 } catch {
     $script:Failed = $true

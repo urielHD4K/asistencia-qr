@@ -24,6 +24,7 @@ STEPS=(
   'Frontend GET / -> 200 HTML' 'Crear grupo -> 201' 'Agregar alumno -> 201' 'Iniciar sesión (2 min) -> 201'
   'Pedir QR -> 200' 'GET /public/sessions -> 200' 'POST /public/attendance -> 201' 'Repetir asistencia -> 409'
   'Dashboard -> 200' 'Reporte XLSX -> 201' 'Descargar reporte -> 200' 'Sin token -> 401' 'Preflight CORS -> 200'
+  'GET /public/health -> 200 status ok'
 )
 
 echo "Ambiente: $ENVIRONMENT | Stack: $STACK | Región: $REGION"
@@ -156,3 +157,7 @@ allow="$(grep -i '^access-control-allow-origin:' "$HDRS" | head -n1 | cut -d' ' 
 if [[ ( "$code" == 200 || "$code" == 204 ) && ( "$allow" == "$FRONT" || "$allow" == '*' ) ]]; then
   record "${STEPS[12]}" OK "HTTP $code, origin permitido"
 else record "${STEPS[12]}" FALLO "HTTP $code, Access-Control-Allow-Origin='$allow'"; fi
+# 14. Health público
+code="$(http GET "$API/public/health" '' '')"
+if [[ "$code" == 200 ]] && grep -Eq '"status" *: *"ok"' "$BODY"; then record "${STEPS[13]}" OK 'HTTP 200, status ok'
+else check "${STEPS[13]}" 200 "$code" 'sin status ok'; fi
