@@ -169,6 +169,11 @@ Resources:
     Type: AWS::Cognito::UserPool
     DeletionPolicy: !If [IsProd, Retain, Delete]
     UpdateReplacePolicy: !If [IsProd, Retain, Delete]
+    Metadata:
+      cfn_nag:
+        rules_to_suppress:
+          - id: F78
+            reason: MFA TOTP needs an enrollment and challenge flow in the SPA that does not exist yet; enabling OPTIONAL without it protects nobody. Revisit when the frontend supports MFA.
     Properties:
       UserPoolName: !Sub asistenciaqr-${Environment}
       UserPoolTier: LITE
