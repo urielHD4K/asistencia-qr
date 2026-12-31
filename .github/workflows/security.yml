@@ -27,7 +27,7 @@ concurrency:
 
 env:
   GITLEAKS_VERSION: "8.21.2"
-  DEPENDENCY_CHECK_VERSION: "12.1.0"
+  DEPENDENCY_CHECK_VERSION: "12.2.2"
 
 jobs:
   encoding:
@@ -79,10 +79,21 @@ jobs:
         env:
           NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
         run: |
+          # Forks and Dependabot PRs get no secrets: run without a key (slower, rate limited).
+          args=()
+          if [ -n "$NVD_API_KEY" ]; then
+            args+=("-DnvdApiKey=$NVD_API_KEY" "-DnvdApiDelay=1500")
+          else
+            echo "::warning::NVD_API_KEY is not available; the NVD download will be slow and may be rate limited."
+            args+=("-DnvdApiDelay=10000")
+          fi
+          # Runtime dependencies only: test libraries do not ship in the Lambda.
           mvn -B "org.owasp:dependency-check-maven:${DEPENDENCY_CHECK_VERSION}:check" \
             -DfailBuildOnCVSS=7 \
             -Dformats=HTML,JSON \
-            ${NVD_API_KEY:+-DnvdApiKey="$NVD_API_KEY"}
+            -DskipTestScope=true -DskipProvidedScope=true -DskipSystemScope=true \
+            -DsuppressionFiles=dependency-check-suppressions.xml \
+            "${args[@]}"
       - name: Save NVD database cache
         # Also on failure or timeout, so the next run resumes from a partial download.
         if: ${{ always() && steps.nvd-cache.outputs.cache-hit != 'true' }}
