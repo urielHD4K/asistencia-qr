@@ -207,109 +207,109 @@ El plan avanza de adentro hacia afuera: primero el esqueleto del backend y el en
     - OpenAPI 3.1 con todos los endpoints, esquemas, seguridad JWT, `ApiError` y ejemplos; validarlo con Redocly CLI
     - _Requirements: 10.4_
 
-- [-] 14. Checkpoint: backend completo en local
+- [x] 14. Checkpoint: backend completo en local
   - `mvn verify` con cobertura ≥ 80 % en `service` y `util`; flujo completo con `curl` contra Docker Compose. Preguntar al usuario si surge alguna duda.
 
-- [ ] 15. Implementar el frontend
-  - [~] 15.1 Crear el proyecto React + Vite + TypeScript
+- [x] 15. Implementar el frontend
+  - [x] 15.1 Crear el proyecto React + Vite + TypeScript
     - `frontend/` con React Router, TanStack Query, ESLint, Prettier; `apiClient.ts` que adjunta el JWT y traduce `ApiError`; variables `VITE_API_URL`, `VITE_COGNITO_*`, `VITE_AUTH_MODE=local|cognito`
     - _Requirements: 10.2, 12.3_
-  - [~] 15.2 Implementar registro, verificación, inicio y cierre de sesión
+  - [x] 15.2 Implementar registro, verificación, inicio y cierre de sesión
     - Amplify Auth en modo `cognito`; en modo `local`, selector de usuario que envía `X-Debug-User`; mensaje genérico en credenciales incorrectas
     - _Requirements: 1.1, 1.3, 1.4, 1.5, 1.7_
-  - [~] 15.3 Implementar grupos, alumnos y carga de CSV
+  - [x] 15.3 Implementar grupos, alumnos y carga de CSV
     - Lista de grupos con porcentaje, formulario de grupo, lista y alta de alumnos, subida de CSV con URL prefirmada y tabla de filas rechazadas
     - _Requirements: 2.1, 2.2, 2.3, 2.4, 3.1, 3.4, 3.5, 4.1, 4.3, 8.8_
-  - [~] 15.4 Implementar la pantalla de QR en vivo
+  - [x] 15.4 Implementar la pantalla de QR en vivo
     - QR a pantalla completa renovado cada 25 s, cuenta regresiva, asistentes, intentos bloqueados, botón de cierre
     - _Requirements: 5.1, 5.6, 5.8_
-  - [~] 15.5 Implementar la Página_Registro pública
+  - [x] 15.5 Implementar la Página_Registro pública
     - Ruta diferida `/r`, mobile-first desde 360 px, Id_Dispositivo con `crypto.randomUUID()` en `localStorage`, recuerda la última matrícula, mensajes para 404/409/410/429, confirmación con nombre, estado y hora
     - _Requirements: 6.1, 6.4, 6.10, 6.11, 14.4_
-  - [~] 15.6 Implementar el dashboard
+  - [x] 15.6 Implementar el dashboard
     - Tabla por alumno, resaltado < 80 %, gráfica de barras con Recharts, filtro por fechas, mensaje "Sin sesiones registradas"
     - _Requirements: 8.3, 8.5, 8.6, 8.7_
-  - [~] 15.7 Implementar historial de sesiones, corrección y descarga de reportes
+  - [x] 15.7 Implementar historial de sesiones, corrección y descarga de reportes
     - Historial paginado, edición de estado por alumno, botones PDF y XLSX con rango opcional
     - _Requirements: 7.1, 7.2, 7.4, 9.1_
-  - [~] 15.8 Implementar el aviso de privacidad
+  - [x] 15.8 Implementar el aviso de privacidad
     - Página `/privacidad` y enlaces desde la Página_Registro y el registro de profesores
     - _Requirements: 11.1_
   - [ ]* 15.9 Escribir pruebas con Vitest y React Testing Library
     - Generación y reutilización del Id_Dispositivo, mensaje genérico de login, resaltado < 80 %, mensaje sin sesiones
     - _Requirements: 1.5, 6.10, 6.11, 8.5, 8.6_
 
-- [ ] 16. Crear datos de prueba
-  - [~] 16.1 Escribir `scripts/seed-local` (PowerShell y Bash)
+- [x] 16. Crear datos de prueba
+  - [x] 16.1 Escribir `scripts/seed-local` (PowerShell y Bash)
     - Crea un profesor local, dos grupos, alumnos desde un CSV de ejemplo y sesiones históricas con registros
     - _Requirements: 16.1_
 
-- [~] 17. Checkpoint: sistema completo en local
+- [x] 17. Checkpoint: sistema completo en local
   - `docker compose up`, `npm run dev`, seed y recorrido manual completo profesor → QR → celular → dashboard → reporte. Preguntar al usuario si surge alguna duda.
 
-- [ ] 18. Escribir la infraestructura con AWS SAM
-  - [~] 18.1 Definir la tabla de DynamoDB y los buckets de S3
+- [x] 18. Escribir la infraestructura con AWS SAM
+  - [x] 18.1 Definir la tabla de DynamoDB y los buckets de S3
     - `infra/template.yaml`: tabla bajo demanda con `GSI1`, `GSI2`, TTL y cifrado; bucket de archivos con Block Public Access, SSE-S3, CORS para PUT desde CloudFront y regla de ciclo de vida de 1 día en `reports/`
     - _Requirements: 9.5, 12.4, 12.6, 13.2_
-  - [~] 18.2 Definir Cognito User Pool y App Client
+  - [x] 18.2 Definir Cognito User Pool y App Client
     - Verificación por correo, política de contraseñas, cliente sin secreto para SPA
     - _Requirements: 1.1, 1.2, 1.3_
-  - [~] 18.3 Definir la función Lambda
+  - [x] 18.3 Definir la función Lambda
     - Java 21, arm64, 1024 MB, SnapStart con `AutoPublishAlias: live`, rol con acciones y recursos explícitos, parámetro SSM referenciado por nombre, grupo de logs con retención de 7 días
     - _Requirements: 12.1, 12.2, 13.2, 13.3, 14.3_
-  - [~] 18.4 Definir la HTTP API
+  - [x] 18.4 Definir la HTTP API
     - Autorizador JWT de Cognito, rutas `/api/v1/public/{proxy+}` sin autorizador, CORS con el dominio de CloudFront, throttling 20 rps / ráfaga 50
     - _Requirements: 1.6, 12.3, 12.5, 13.4_
-  - [~] 18.5 Definir el bucket del frontend y CloudFront
+  - [x] 18.5 Definir el bucket del frontend y CloudFront
     - Origin Access Control, redirección a HTTPS, fallback a `index.html` para rutas de la SPA
     - _Requirements: 12.4, 12.5_
-  - [~] 18.6 Definir Budget, alarma y notificaciones
+  - [x] 18.6 Definir Budget, alarma y notificaciones
     - `AWS::Budgets::Budget` de 1 USD con avisos al 80 % y 100 %, alarma de errores de Lambda > 5 en 5 min, tema SNS con suscripción de correo por parámetro
     - _Requirements: 13.1, 15.3_
-  - [~] 18.7 Crear la configuración por ambiente
+  - [x] 18.7 Crear la configuración por ambiente
     - `infra/samconfig.toml` con entornos `dev` y `prod` y `infra/params/{dev,prod}.json`
     - _Requirements: 16.7_
 
-- [ ] 19. Crear los scripts de despliegue y limpieza
-  - [~] 19.1 Escribir `scripts/deploy` (PowerShell y Bash)
+- [x] 19. Crear los scripts de despliegue y limpieza
+  - [x] 19.1 Escribir `scripts/deploy` (PowerShell y Bash)
     - Crea la clave HMAC en SSM si no existe, `sam build` y `sam deploy`, compila el frontend con las salidas del stack, sube a S3 e invalida CloudFront
     - _Requirements: 12.2, 16.7_
-  - [~] 19.2 Escribir `scripts/destroy` (PowerShell y Bash)
+  - [x] 19.2 Escribir `scripts/destroy` (PowerShell y Bash)
     - Vacía los buckets, elimina el stack y el parámetro SSM, y verifica que no queden recursos
     - _Requirements: 13.5_
-  - [~] 19.3 Escribir `scripts/smoke-test`
+  - [x] 19.3 Escribir `scripts/smoke-test`
     - Crea un usuario de prueba en Cognito, recorre grupo → alumno → sesión → registro → dashboard → reporte y limpia
     - _Requirements: 1.6, 6.2, 9.1_
   - [ ]* 19.4 Escribir la prueba de carga con k6
     - 100 registros concurrentes en una sesión; reporta p95 en caliente y en frío
     - _Requirements: 14.1, 14.2, 14.3_
 
-- [~] 20. Checkpoint: despliegue en `dev`
+- [x] 20. Checkpoint: despliegue en `dev`
   - Desplegar en `dev`, ejecutar la prueba de humo y revisar logs JSON y el Budget en la consola. Preguntar al usuario si surge alguna duda.
 
-- [ ] 21. Configurar GitHub Actions
-  - [~] 21.1 Crear el workflow del backend
+- [x] 21. Configurar GitHub Actions
+  - [x] 21.1 Crear el workflow del backend
     - En push y pull request: `mvn verify` con Spotless, Checkstyle, pruebas y JaCoCo; publicar el reporte de cobertura
     - _Requirements: 16.3, 16.4_
-  - [~] 21.2 Crear el workflow del frontend
+  - [x] 21.2 Crear el workflow del frontend
     - `npm ci`, lint, Vitest y build
     - _Requirements: 16.3_
-  - [~] 21.3 Crear el workflow de seguridad e infraestructura
+  - [x] 21.3 Crear el workflow de seguridad e infraestructura
     - Gitleaks, OWASP Dependency-Check con CVSS ≥ 7, `npm audit --audit-level=high`, `sam validate --lint`, cfn-nag, lint de `openapi.yaml`
     - _Requirements: 10.4, 12.7_
-  - [~] 21.4 Crear el workflow de despliegue manual
+  - [x] 21.4 Crear el workflow de despliegue manual
     - `workflow_dispatch` por ambiente con OIDC hacia un rol de despliegue de mínimo privilegio; ejecuta `scripts/deploy` y la prueba de humo
     - _Requirements: 12.1, 16.7_
 
-- [ ] 22. Escribir la documentación final
-  - [~] 22.1 Escribir el `README.md`
+- [x] 22. Escribir la documentación final
+  - [x] 22.1 Escribir el `README.md`
     - Descripción, diagrama Mermaid, tecnologías, enlace a la demo, ejecución local, despliegue, costos estimados con fuentes, cómo destruir todo, decisiones (enlace a los ADR) y aprendizajes
     - _Requirements: 13.5, 16.5, 16.6_
-  - [~] 22.2 Agregar capturas y GIF de la demo
+  - [x] 22.2 Agregar capturas y GIF de la demo
     - Grabar el flujo profesor → QR → celular → dashboard y guardarlo en `docs/images/`
     - _Requirements: 16.6_
 
-- [~] 23. Checkpoint final
+- [x] 23. Checkpoint final
   - Verificar que el CI esté en verde, que la demo funcione y que el README esté completo. Preguntar al usuario si surge alguna duda.
 
 ## Notes
