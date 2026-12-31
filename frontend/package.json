@@ -12,7 +12,8 @@
     "format": "prettier --write .",
     "test": "vitest",
     "generate:api": "openapi-typescript ../docs/api/openapi.yaml -o src/api/schema.d.ts",
-    "theme": "node scripts/generate-theme.mjs"
+    "theme": "node scripts/generate-theme.mjs",
+    "og-image": "node scripts/generate-og-image.mjs"
   },
   "dependencies": {
     "@tanstack/react-query": "^5.62.0",
